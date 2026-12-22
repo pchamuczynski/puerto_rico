@@ -193,3 +193,12 @@ so corn seats rarely get one any more. v20 (22.8% over 100 games) dropped for v2
 
 | batch | games | v15 | v16 | v21 | v22 | note |
 |---|---|---|---|---|---|---|
+| 25 | 50 | 11.3% | 40.3% | 21.0% | 27.3% | **v16 new champion**: +11.9 vs v15 over 250 games (z +2.8), +1.2 VP; v21 +17.7 (z +2.9, 100 g.) but even with v16 (-1.2); v22 dropped |
+
+From batch 26 the reference is v16. Series 2 data (250 games): middle game Fortress 55%, Guild Hall 53%,
+Factory 52%, sugar weak (mills 18-20%); final rounds new production buildings / Large Market 17-19%, Settler 20%.
+v23 = v16 + that building plan (middle: Factory, Fortress, no sugar; final: production counts half, no new
+production buildings or Large Market); v24 = v21 + the same (v16/v23 vs v21/v24 separates it from the role rules).
+
+| batch | games | v16 | v21 | v23 | v24 | note |
+|---|---|---|---|---|---|---|
