@@ -26,6 +26,7 @@ version against v1.
 | 5 | 50 | v3 x2 vs v1 x2 | v3 52% +-7; pooled 150 games: 55.0% +-3.9 (z +1.3), +0.94 +-0.43 VP (z +2.2); not accepted by the win-share rule | v1 |
 | 6 | 50 | v8 x2 vs v1 x2 | v8 46.0% +-6.8 (z -0.6), -0.02 +-0.66 VP; v8 was the best at level 4 (59.6%), but not yet at World Champion strength; continues | v1 |
 | 7 | 50 | v8 x2 vs v1 x2 | v8 62.0% +-6.6 (z +1.8), +1.07 VP; pooled 100 games: 54.0% +-4.8 (z +0.8), +0.53 +-0.46 VP; continues | v1 |
+| 8 | 50 | v8 x2 vs v1 x2 | v8 56.0% +-7.1; pooled 150 games: 54.7% +-4.0 (z +1.2), +0.54 +-0.39 VP; unclear after 3 batches, dropped (same edge as v3: about +5%, not enough to prove) | v1 |
 
 ## Current top 5 heuristics (v3, being tested in batches 3-4)
 
