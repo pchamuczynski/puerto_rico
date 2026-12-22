@@ -1,2 +1,4 @@
 __pycache__/*
-
+.ccdiffs/
+# reference pictures of the board game (not ours to publish)
+obsolete/resources/
