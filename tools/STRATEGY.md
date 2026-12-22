@@ -38,6 +38,7 @@ version against v1.
 | 17 | 50 | v15 x2 vs v1 x2 (confirmation) | v15 61.7% +-6.5, +0.82 VP; v15 pooled 100 games: 59.3% +-4.6 (z +2.0), +1.08 +-0.51 VP: passes the rule, confirmation continues to batch 20 | v1 |
 | 18 | 50 | v15 x2 vs v1 x2 (confirmation) | v15 60.7% +-6.6, +1.03 VP; v15 pooled 150 games: 59.8% +-3.8 (z +2.6), +1.06 +-0.40 VP | v15 |
 | 19 | 50 | v15 x2 vs v1 x2 (confirmation) | v15 60.0% +-6.5, +0.92 VP; v15 pooled 200 games: 59.8% +-3.3 (z +3.0), +1.03 +-0.35 VP | v15 |
+| 20 | 50 | v15 x2 vs v1 x2 (confirmation) | v15 58.7% +-6.7, +0.94 VP; **v15 final: 59.6% +-2.9 over 250 games (z +3.3), +1.01 +-0.30 VP: confirmed** | **v15** |
 
 After batch 15 (user's decision): the remaining 250 games (batches 16-20) confirm v15, the phase-aware version of v3, against v1. The v3 run of batch 16 was cancelled before any game finished.
 
@@ -68,7 +69,29 @@ Over the 600 World Champion games so far:
 
 v15 = v3 made phase-aware along these lines; screened at level 4 against v1 and against v3.
 
-## Current top 5 heuristics (v3, being tested in batches 3-4)
+## Result after 1000 World Champion games (v15, shipped in heuristics.json)
+
+v15 is the strategy of all bots (every level reads `heuristics.json`). In 250 World Champion games
+against the original bots (v1, neutral heuristics) it won **59.6% +-2.9** of the seats where 50% is even
+(z +3.3) and scored **+1.01 +-0.30 VP** per player; every one of its five batches was between 57% and 62%.
+At level 4 it won 60.4% +-1.6 over 800 games and beat v3 head to head (55.1%).
+The step that made the difference was splitting the heuristics by game phase (v3, the same ideas without
+phases, reached only 54.6% over 350 games).
+
+1. **Opening (rounds 1-4):** take a quarry; buy a Small Market and a Tobacco Storage or Coffee Roaster;
+   avoid an early Large Indigo Plant and more indigo plantations.
+2. **Middle game:** save for a Guild Hall or Fortress - doubloons are worth most now; Wharf and Large
+   Market are the best support buildings.
+3. **Middle game:** sell coffee and tobacco through the Trader; skip Construction Hut, Hospice and Hacienda.
+4. **Final rounds** (the game is expected to end within 3 rounds): buy and man a large building;
+   quarries are no longer worth a pick.
+5. **Final rounds:** prefer Builder and Captain over Craftsman and Prospector.
+
+Turn order matters too (all 1000 games): the corn seats 3-4 win 31% and 28%, the indigo seats 1-2 only
+21% and 19%. The indigo seats mostly spend their first build on an indigo plant (about 20% win rate);
+a quarry is their best opening. v15 does not use the seat yet: a seat-aware opening is the next idea.
+
+## History: top 5 heuristics of v3 (batches 3-15)
 
 1. **Plan for a large building** (Guild Hall, Fortress): owning one roughly triples the win rate.
 2. **Take quarries**: a large building costs 10 doubloons; quarries cut that by up to 4 (the bots almost never take them).
