@@ -237,6 +237,7 @@ NEUTRAL_HEURISTICS = {
     "trading_weight": 1.0,          # value of the trader phase
     "money_weight": 1.0,            # value of doubloons
     "production_weight": 1.0,       # value of the future production of a production building
+    "search_role_weight": 0.0,      # levels 4-6: how much role_bias counts in the searched role choice
     # Optional: "opening_rounds" (default 4) and "final_rounds" (default 3.0) move the
     # phase borders; "by_start": {"INDIGO": {...}, "CORN": {...}} overrides any entry
     # for players who started with that plantation (i.e. by seat).
@@ -875,7 +876,13 @@ class SearchAI(HeuristicAI):
         self.last_simulations = simulations
         self.total_simulations = getattr(self, "total_simulations", 0) + simulations
         self.decisions = getattr(self, "decisions", 0) + 1
-        best = max(range(k), key=lambda i: (totals[i] / visits[i], visits[i]))
+        # search_role_weight > 0: the role preferences of the heuristics also count in the
+        # real choice (otherwise they only steer the simulated play)
+        rounds_left = remaining_rounds(self.game)
+        role_weight = phase_value(self._profile().get("search_role_weight", 0.0), self._phase(rounds_left), 0.0)
+        bonus = [role_weight * self._bias("role_bias", roles[i].type.name, rounds_left) if role_weight else 0.0
+                 for i in range(k)]
+        best = max(range(k), key=lambda i: (totals[i] / visits[i] + bonus[i], visits[i]))
         return roles[best]
 
 

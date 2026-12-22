@@ -1,7 +1,6 @@
 {
   "name": "v16",
   "large_building_weight": {
-    "opening": 1.2,
     "middle": 1.6,
     "final": 1.5
   },
@@ -22,24 +21,19 @@
   },
   "building_bias": {
     "GUILD_HALL": {
-      "opening": 1.0,
       "middle": 2.0,
       "final": 1.5
     },
     "FORTRESS": {
-      "opening": 0.5,
       "middle": 1.2,
       "final": 1.0
     },
     "SMALL_MARKET": {
-      "opening": 1.2,
-      "middle": 0.5,
-      "final": 0.0
+      "opening": 1.2
     },
     "LARGE_MARKET": {
-      "opening": 0.3,
       "middle": 0.8,
-      "final": 0.0
+      "opening": 0.3
     },
     "TOBACCO_STORAGE": {
       "opening": 0.8,
@@ -100,9 +94,7 @@
     "INDIGO": {
       "building_bias": {
         "SMALL_MARKET": {
-          "opening": 2.0,
-          "middle": 0.5,
-          "final": 0.0
+          "opening": 2.0
         },
         "LARGE_INDIGO_PLANT": {
           "opening": -3.0,
@@ -151,9 +143,7 @@
           "final": -0.3
         },
         "SMALL_MARKET": {
-          "opening": 1.4,
-          "middle": 0.5,
-          "final": 0.0
+          "opening": 1.4
         }
       },
       "role_bias": {

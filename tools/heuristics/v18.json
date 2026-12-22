@@ -1,7 +1,6 @@
 {
   "name": "v18",
   "large_building_weight": {
-    "opening": 1.2,
     "middle": 1.8,
     "final": 1.8
   },
@@ -22,24 +21,18 @@
   },
   "building_bias": {
     "GUILD_HALL": {
-      "opening": 1.0,
       "middle": 2.5,
       "final": 1.5
     },
     "FORTRESS": {
-      "opening": 0.5,
       "middle": 1.2,
       "final": 1.0
     },
     "SMALL_MARKET": {
-      "opening": 1.2,
-      "middle": 0.5,
-      "final": 0.0
+      "opening": 1.2
     },
     "LARGE_MARKET": {
-      "opening": 0.3,
-      "middle": 0.8,
-      "final": 0.0
+      "middle": 0.8
     },
     "TOBACCO_STORAGE": {
       "opening": 0.8,

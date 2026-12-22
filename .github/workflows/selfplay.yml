@@ -141,6 +141,17 @@ jobs:
           python3 tools/phases.py all-games.jsonl > phases.md
           reference=$(python3 -c "import json; print(json.load(open('tools/batch.json')).get('reference', 'v15'))")
           python3 tools/league.py "$reference" all-games.jsonl > league.md
+          # does each bot follow its rules? (every heuristics file against the reference)
+          python3 - <<'PY' > rules.md
+          import json, subprocess
+          config = json.load(open("tools/batch.json"))
+          reference = config.get("reference", "v15")
+          for path in dict.fromkeys(f for f in config.get("heuristics", "").split(",") if f):
+              if json.load(open(path)).get("name") != reference:
+                  print(subprocess.run(["python3", "tools/rulecheck.py", path, reference, "all-games.jsonl"],
+                                       capture_output=True, text=True).stdout)
+          PY
+          cat rules.md >> league.md
           cat league.md summary.md phases.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

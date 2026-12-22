@@ -148,3 +148,21 @@ Starting challengers:
 
 | batch | games | v15 | v16 | v17 | v18 | note |
 |---|---|---|---|---|---|---|
+| 21 | 50 | 30.0% | 38.0% | 14.0% | 18.0% | v17 dropped: its final-round Captain / Trader rules were ignored (see below) |
+
+### Rule check: do the bots do what their rules say? (`tools/rulecheck.py`)
+
+Every rule is compared with the bot's real play in the same games against a baseline
+(followed / weak / ignored / rare). v15 against v1 over batches 16-20 (250 games):
+22 rules followed, 9 weak, 3 ignored, 7 could never fire.
+- Never fire, removed (play verified identical): Guild Hall / Fortress / large buildings in the opening
+  (nobody can pay 10 doubloons by round 4), Large Market in the opening and final rounds, Small Market after the opening.
+- Ignored: Trader in the opening, fewer quarries in the final rounds, no Construction Hut in the final rounds.
+- Weak: all role preferences. At levels 4-6 the bot chooses its role by simulation; role_bias only
+  steers the simulated players, never the real choice. New knob `search_role_weight` adds it to the
+  searched choice; in v19 (weight 1) every role rule is followed (z +2.4 to +9.4 at level 4).
+- The written rules said "prefer Captain in the final rounds": there was no such rule, and v15 takes Captain
+  *less* than v1 late (0.58 vs 0.66). The written v15 rules now describe only what the bot really does.
+- v16's seat rules work for the indigo seats (Small Market 0.96 vs 0.08, Large Indigo Plant never in the
+  opening); its Mayor rule for the corn seats is ignored (a role rule).
+From now on every batch summary has a rule check of each challenger against v15.

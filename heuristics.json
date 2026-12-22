@@ -2,14 +2,13 @@
   "name": "v15",
   "comment": "Shipped strategy of the bots = v15. Confirmed in self-play at World Champion level: 59.6% +-2.9 win share against the neutral v1 over 250 four-player games (z +3.3), +1.01 VP per player; 60.4% over 800 level-4 games. See tools/STRATEGY.md. v3 made phase-aware, from tools/results/phases.md (600 World Champion games, batches 1-12). Opening: production of the valuable crops, quarries, Small Market. Middle game: Guild Hall / Fortress / Wharf, Large Market, sell coffee and tobacco. Final rounds: finish a large building; no more Craftsman or Prospector for little gain.",
   "heuristics": [
-    "1. Opening (rounds 1-4): take a quarry, buy a Small Market and a Tobacco Storage or Coffee Roaster; avoid an early Large Indigo Plant and indigo plantations.",
-    "2. Middle game: save up for a Guild Hall or Fortress (doubloons are worth most now); Wharf and Large Market are the best support buildings.",
-    "3. Middle game: sell coffee and tobacco through the Trader; skip Construction Hut, Hospice and Hacienda.",
-    "4. Final rounds: buy and man a large building; quarries are no longer worth a Settler pick.",
-    "5. Final rounds: prefer Builder and Captain over Craftsman and Prospector."
+    "1. Opening (rounds 1-4): take a quarry, buy a Small Market and a Tobacco Storage or Coffee Roaster; avoid the Large Indigo Plant and indigo plantations.",
+    "2. Middle game: buy a Guild Hall, Fortress or Large Market; value doubloons higher, so the bot can afford them.",
+    "3. Middle game: skip the Hacienda; sell coffee and tobacco (follows from the production buildings above).",
+    "4. Final rounds: buy and man a large building; no new Tobacco Storage or Hacienda.",
+    "5. Final rounds: take Builder more often (role preferences only steer the simulations of levels 4-6; v19 tests making them count in the real choice)."
   ],
   "large_building_weight": {
-    "opening": 1.2,
     "middle": 1.6,
     "final": 1.5
   },
@@ -30,24 +29,18 @@
   },
   "building_bias": {
     "GUILD_HALL": {
-      "opening": 1.0,
       "middle": 2.0,
       "final": 1.5
     },
     "FORTRESS": {
-      "opening": 0.5,
       "middle": 1.2,
       "final": 1.0
     },
     "SMALL_MARKET": {
-      "opening": 1.2,
-      "middle": 0.5,
-      "final": 0.0
+      "opening": 1.2
     },
     "LARGE_MARKET": {
-      "opening": 0.3,
-      "middle": 0.8,
-      "final": 0.0
+      "middle": 0.8
     },
     "TOBACCO_STORAGE": {
       "opening": 0.8,
