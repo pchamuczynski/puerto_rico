@@ -1,4 +1,4 @@
-# Game phases: 600 games, 2400 player results
+# Game phases: 850 games, 3400 player results
 
 Opening = rounds 1-4, final = the last 3 rounds of each game, middle = the rest. Average game length: 15.6 rounds. Average win rate: 25%.
 Correlations, not causes: an action that winners take may only be possible because they are ahead.
@@ -7,22 +7,22 @@ Correlations, not causes: an action that winners take may only be possible becau
 
 |  | opening | middle | final |
 |---|---|---|---|
-| buildings bought | 2.60 / 2.50 | 3.54 / 3.24 | 1.15 / 1.00 |
-| doubloons spent on buildings | 4.97 / 4.61 | 13.82 / 10.63 | 6.64 / 5.05 |
-| plantations/quarries taken | 2.27 / 2.27 | 4.00 / 4.01 | 1.10 / 1.08 |
-| goods sold | 0.35 / 0.27 | 2.06 / 1.64 | 0.92 / 0.85 |
+| buildings bought | 2.57 / 2.49 | 3.55 / 3.26 | 1.18 / 1.01 |
+| doubloons spent on buildings | 4.92 / 4.58 | 13.83 / 10.65 | 6.76 / 5.10 |
+| plantations/quarries taken | 2.29 / 2.29 | 4.02 / 4.03 | 1.10 / 1.07 |
+| goods sold | 0.35 / 0.26 | 2.05 / 1.65 | 0.92 / 0.86 |
 
 ## Roles taken per phase (winners / others, per player)
 
 | role | opening | middle | final |
 |---|---|---|---|
-| Builder | 0.75 / 0.72 | 1.26 / 1.28 | 0.46 / 0.42 |
-| Captain | 0.46 / 0.47 | 1.52 / 1.43 | 0.63 / 0.60 |
-| Craftsman | 0.66 / 0.64 | 1.18 / 1.27 | 0.32 / 0.41 |
-| Mayor | 0.65 / 0.65 | 1.25 / 1.18 | 0.46 / 0.46 |
-| Prospector | 0.55 / 0.61 | 1.17 / 1.21 | 0.32 / 0.37 |
-| Settler | 0.54 / 0.58 | 0.89 / 1.06 | 0.30 / 0.31 |
-| Trader | 0.39 / 0.34 | 1.30 / 1.15 | 0.50 / 0.43 |
+| Builder | 0.77 / 0.71 | 1.24 / 1.28 | 0.47 / 0.42 |
+| Captain | 0.47 / 0.47 | 1.51 / 1.45 | 0.63 / 0.61 |
+| Craftsman | 0.64 / 0.64 | 1.17 / 1.28 | 0.34 / 0.41 |
+| Mayor | 0.66 / 0.64 | 1.22 / 1.18 | 0.44 / 0.46 |
+| Prospector | 0.55 / 0.61 | 1.18 / 1.21 | 0.32 / 0.36 |
+| Settler | 0.53 / 0.59 | 0.94 / 1.05 | 0.30 / 0.31 |
+| Trader | 0.38 / 0.34 | 1.30 / 1.16 | 0.50 / 0.43 |
 
 ## Opening: win rate of players who did it
 
@@ -30,29 +30,29 @@ Best (at least 40 players; z against the 25% average):
 
 | action | players | win rate | z |
 |---|---|---|---|
-| build Coffee Roaster | 84 | 47% | +4.6 |
-| build Tobacco Storage | 293 | 40% | +6.1 |
-| build Small Warehouse | 46 | 40% | +2.3 |
-| plant Quarry | 187 | 37% | +3.9 |
-| sell Corn | 289 | 33% | +3.0 |
-| sell Sugar | 139 | 31% | +1.6 |
-| build Small Market | 1165 | 30% | +3.6 |
-| role Trader | 791 | 30% | +3.0 |
-| plant Tobacco | 803 | 28% | +2.0 |
-| sell Indigo | 228 | 27% | +0.7 |
+| build Coffee Roaster | 121 | 49% | +6.2 |
+| sell Tobacco | 46 | 40% | +2.4 |
+| build Tobacco Storage | 407 | 40% | +7.0 |
+| build Small Warehouse | 68 | 38% | +2.6 |
+| plant Quarry | 281 | 37% | +4.7 |
+| sell Corn | 398 | 34% | +4.1 |
+| sell Sugar | 191 | 32% | +2.4 |
+| build Small Market | 1647 | 30% | +4.9 |
+| role Trader | 1111 | 28% | +2.5 |
+| plant Tobacco | 1140 | 28% | +2.6 |
 
 Worst:
 
 | action | players | win rate | z |
 |---|---|---|---|
-| build Large Indigo Plant | 1180 | 21% | -3.5 |
-| plant Indigo | 937 | 22% | -2.2 |
-| role Prospector | 1131 | 23% | -1.3 |
-| role Settler | 1124 | 24% | -1.0 |
-| plant Corn | 934 | 24% | -0.9 |
-| build Small Sugar Mill | 788 | 24% | -0.8 |
-| build Small Indigo Plant | 1548 | 24% | -1.0 |
-| build Large Sugar Mill | 659 | 24% | -0.5 |
+| build Large Indigo Plant | 1671 | 21% | -4.0 |
+| plant Indigo | 1312 | 22% | -2.4 |
+| build Small Indigo Plant | 2177 | 23% | -2.1 |
+| role Prospector | 1605 | 23% | -1.4 |
+| role Settler | 1608 | 24% | -1.2 |
+| plant Corn | 1345 | 24% | -0.9 |
+| build Hacienda | 378 | 24% | -0.5 |
+| build Small Sugar Mill | 1099 | 24% | -0.5 |
 
 ## Middle: win rate of players who did it
 
@@ -60,29 +60,29 @@ Best (at least 40 players; z against the 25% average):
 
 | action | players | win rate | z |
 |---|---|---|---|
-| build Guild Hall | 188 | 62% | +11.9 |
-| build Wharf | 57 | 56% | +5.4 |
-| build Residence | 40 | 50% | +3.7 |
-| sell Coffee | 403 | 47% | +10.3 |
-| build Large Warehouse | 40 | 42% | +2.6 |
-| build Fortress | 119 | 42% | +4.4 |
-| sell Tobacco | 645 | 37% | +7.2 |
-| build Factory | 106 | 37% | +2.8 |
-| build Large Market | 323 | 32% | +3.0 |
-| build Coffee Roaster | 919 | 30% | +3.8 |
+| build Guild Hall | 272 | 64% | +15.0 |
+| build Wharf | 82 | 54% | +6.0 |
+| sell Coffee | 570 | 47% | +12.2 |
+| build Residence | 51 | 47% | +3.6 |
+| build Fortress | 167 | 45% | +6.1 |
+| build Large Warehouse | 51 | 38% | +2.2 |
+| build Factory | 152 | 37% | +3.5 |
+| sell Tobacco | 917 | 37% | +8.5 |
+| build Large Market | 438 | 31% | +3.0 |
+| build Coffee Roaster | 1321 | 31% | +4.7 |
 
 Worst:
 
 | action | players | win rate | z |
 |---|---|---|---|
-| sell Indigo | 800 | 20% | -3.5 |
-| build Construction Hut | 831 | 20% | -3.3 |
-| build Hospice | 697 | 21% | -2.4 |
-| sell Sugar | 842 | 22% | -2.3 |
-| build Hacienda | 755 | 22% | -2.2 |
-| build Small Sugar Mill | 394 | 22% | -1.2 |
-| role Settler | 1606 | 23% | -1.6 |
-| plant Sugar | 1635 | 23% | -1.6 |
+| build Small Market | 52 | 12% | -2.1 |
+| sell Indigo | 1150 | 19% | -4.6 |
+| build Construction Hut | 1167 | 20% | -3.9 |
+| build Small Sugar Mill | 579 | 21% | -2.4 |
+| build Hospice | 976 | 21% | -2.8 |
+| build Hacienda | 1086 | 21% | -2.9 |
+| sell Sugar | 1201 | 22% | -2.5 |
+| plant Quarry | 114 | 23% | -0.5 |
 
 ## Final: win rate of players who did it
 
@@ -90,49 +90,94 @@ Best (at least 40 players; z against the 25% average):
 
 | action | players | win rate | z |
 |---|---|---|---|
-| build Guild Hall | 135 | 54% | +7.8 |
-| build Fortress | 132 | 46% | +5.6 |
-| build Residence | 52 | 38% | +2.2 |
-| sell Coffee | 406 | 37% | +5.4 |
-| build Customs House | 72 | 34% | +1.8 |
-| build Wharf | 70 | 32% | +1.4 |
-| sell Tobacco | 453 | 30% | +2.5 |
-| build Factory | 184 | 30% | +1.4 |
-| role Builder | 929 | 27% | +1.7 |
-| role Trader | 958 | 27% | +1.2 |
+| build Guild Hall | 195 | 55% | +9.6 |
+| build Small Indigo Plant | 48 | 47% | +3.4 |
+| build City Hall | 56 | 46% | +3.7 |
+| build Fortress | 185 | 43% | +5.5 |
+| sell Coffee | 576 | 38% | +7.2 |
+| build Residence | 82 | 37% | +2.4 |
+| build Wharf | 104 | 34% | +2.2 |
+| build Customs House | 105 | 32% | +1.7 |
+| build Factory | 267 | 30% | +2.1 |
+| sell Tobacco | 644 | 30% | +3.0 |
 
 Worst:
 
 | action | players | win rate | z |
 |---|---|---|---|
-| sell Sugar | 431 | 17% | -3.7 |
-| build Tobacco Storage | 218 | 19% | -1.9 |
-| build Construction Hut | 164 | 20% | -1.6 |
-| build Small Warehouse | 130 | 21% | -1.1 |
-| sell Indigo | 426 | 21% | -2.0 |
-| build Large Warehouse | 45 | 21% | -0.6 |
-| role Prospector | 788 | 21% | -2.4 |
-| role Craftsman | 837 | 21% | -2.5 |
+| sell Sugar | 618 | 17% | -4.6 |
+| build Tobacco Storage | 307 | 20% | -1.9 |
+| build Hacienda | 125 | 21% | -1.0 |
+| sell Indigo | 601 | 21% | -2.2 |
+| build Small Warehouse | 172 | 22% | -1.1 |
+| build Construction Hut | 259 | 22% | -1.2 |
+| role Craftsman | 1188 | 22% | -2.4 |
+| role Prospector | 1101 | 22% | -2.2 |
 
-## Candidates (v2, v3, v8, v9) vs v1: biggest differences in play
+## Candidates (v15, v2, v3, v8, v9) vs v1: biggest differences in play
 
-Win rate: candidates 26.6%, v1 23.6%
+Win rate: candidates 27.2%, v1 23.0%
 
 | phase | action | candidates | v1 |
 |---|---|---|---|
-| middle | build Hacienda | 0.16 | 0.45 |
-| opening | plant Corn | 0.30 | 0.56 |
-| middle | plant Indigo | 0.72 | 0.96 |
+| opening | plant Corn | 0.30 | 0.58 |
+| middle | build Hacienda | 0.19 | 0.43 |
+| middle | plant Indigo | 0.74 | 0.97 |
 | opening | plant Quarry | 0.18 | 0.00 |
-| opening | build Large Indigo Plant | 0.40 | 0.57 |
-| opening | plant Sugar | 0.56 | 0.41 |
+| opening | build Large Indigo Plant | 0.41 | 0.57 |
+| opening | plant Sugar | 0.58 | 0.42 |
 | opening | plant Indigo | 0.39 | 0.54 |
-| opening | role Settler | 0.49 | 0.63 |
-| middle | build Large Market | 0.21 | 0.07 |
-| opening | role Craftsman | 0.57 | 0.70 |
-| middle | role Builder | 1.34 | 1.22 |
-| opening | role Prospector | 0.65 | 0.54 |
-| middle | build Coffee Roaster | 0.44 | 0.33 |
-| final | build Large Market | 0.17 | 0.06 |
-| opening | build Large Sugar Mill | 0.33 | 0.23 |
+| opening | role Settler | 0.50 | 0.64 |
+| opening | role Prospector | 0.66 | 0.53 |
+| opening | role Craftsman | 0.58 | 0.70 |
+| middle | build Large Market | 0.19 | 0.07 |
+| middle | role Builder | 1.33 | 1.22 |
+| opening | build Large Sugar Mill | 0.33 | 0.22 |
+| middle | build Small Warehouse | 0.42 | 0.32 |
+| middle | build Coffee Roaster | 0.44 | 0.34 |
+
+## Turn order (seat 1 is governor in round 1)
+
+Start in 4-player games: seats 1-2 begin with an indigo plantation, seats 3-4 with corn; everybody has 3 doubloons. The governor moves one seat on every round.
+
+| seat | players | win rate | avg VP | first building in round |
+|---|---|---|---|---|
+| 1 | 850 | 21.3% | 34.8 | 1.4 |
+| 2 | 850 | 18.9% | 34.2 | 1.4 |
+| 3 | 850 | 31.0% | 36.0 | 1.4 |
+| 4 | 850 | 28.9% | 35.8 | 1.4 |
+
+### Role taken in round 1: how often per seat / win rate when chosen (- = under 15 players)
+
+| choice | seat 1 | seat 2 | seat 3 | seat 4 |
+|---|---|---|---|---|
+| Mayor | 28% / 19% | 27% / 20% | 21% / 39% | 13% / 35% |
+| Prospector | 30% / 20% | 31% / 19% | 8% / 20% | 11% / 28% |
+| Craftsman | 3% / 23% | 4% / 12% | 28% / 30% | 34% / 27% |
+| Settler | 27% / 25% | 16% / 20% | 18% / 36% | 2% / - |
+| Builder | 11% / 19% | 19% / 16% | 19% / 26% | 12% / 26% |
+| Captain | 0% / - | 3% / 23% | 2% / 18% | 21% / 31% |
+| Trader | 0% / - | 0% / - | 3% / 29% | 8% / 25% |
+
+### First building: how often per seat / win rate when chosen (- = under 15 players)
+
+| choice | seat 1 | seat 2 | seat 3 | seat 4 |
+|---|---|---|---|---|
+| Large Indigo Plant | 56% / 23% | 71% / 18% | 28% / 21% | 38% / 22% |
+| Small Market | 0% / - | 0% / - | 34% / 36% | 30% / 34% |
+| Large Sugar Mill | 11% / 11% | 4% / 17% | 24% / 28% | 20% / 27% |
+| Small Indigo Plant | 31% / 22% | 18% / 21% | 0% / - | 2% / 41% |
+| Tobacco Storage | 1% / - | 4% / 29% | 10% / 47% | 2% / 45% |
+| Small Sugar Mill | 2% / - | 0% / - | 3% / 37% | 8% / 34% |
+
+### First plantation taken: how often per seat / win rate when chosen (- = under 15 players)
+
+| choice | seat 1 | seat 2 | seat 3 | seat 4 |
+|---|---|---|---|---|
+| Corn | 32% / 21% | 27% / 22% | 13% / 29% | 12% / 32% |
+| Sugar | 23% / 14% | 11% / 23% | 20% / 30% | 27% / 31% |
+| Coffee | 15% / 24% | 23% / 17% | 23% / 32% | 17% / 19% |
+| Tobacco | 8% / 25% | 16% / 21% | 25% / 31% | 20% / 31% |
+| Indigo | 16% / 19% | 20% / 11% | 7% / 22% | 22% / 29% |
+| Quarry | 6% / 43% | 3% / 28% | 11% / 39% | 2% / 55% |
 
