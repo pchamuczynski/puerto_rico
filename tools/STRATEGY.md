@@ -224,3 +224,11 @@ v27 = v25 + role rules in the final rounds only (search_role_weight {"final": 1.
 
 | batch | games | v16 | v21 | v25 | v27 | note |
 |---|---|---|---|---|---|---|
+| 29 | 50 | 16.3% | 29.7% | 23.7% | 30.3% | v27 +14.0 vs v16 (z +1.5, +2.4 VP); v25 +6.4 over 150 g. (+1.53 +-0.53 VP); v21 +4.7 over 300 g. |
+
+Role rules in the final rounds only (v27) work, in every phase (v24, v26) they did not. The sugar-mill rules
+are ignored at World Champion level (batches 27-29): v28 = v27 without them. v21 retired (its final-round role
+rules are in v27).
+
+| batch | games | v16 | v25 | v27 | v28 | note |
+|---|---|---|---|---|---|---|

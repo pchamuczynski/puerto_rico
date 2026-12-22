@@ -1,11 +1,11 @@
 {
-  "batch": 29,
+  "batch": 30,
   "games": 50,
-  "first_seed": 2400,
+  "first_seed": 2450,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v16.json,tools/heuristics/v21.json,tools/heuristics/v25.json,tools/heuristics/v27.json",
+  "heuristics": "tools/heuristics/v16.json,tools/heuristics/v25.json,tools/heuristics/v27.json,tools/heuristics/v28.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
   "reference": "v16",
-  "note": "series 2 batch 29: v26 dropped (-1.8 VP); v27 = v25 + role rules in the final rounds only"
+  "note": "series 2 batch 30: v21 replaced by v28 (v27 without the ignored sugar-mill rules)"
 }
