@@ -127,3 +127,24 @@ Only the combination of v3's parts helps, and it was too timid: at double streng
 The v8 recheck on fresh seeds gave only 52.1%: pooled over 800 games v8 is about 55.9% +-1.7, so the first
 59.6% was partly luck. No small tweak of v8 (v11, v13, v14) beats it. Level-4 edges of a few percent have not
 carried over to World Champion strength so far (v3: 55% over 150 games, v8: 46% in batch 6).
+
+## Series 2 (batches 21-40): different strategies per phase
+
+Another 1000 World Champion games (seeds 2000+), now as a league: four versions at every table
+(seats rotate), the champion v15 always among them. After every 50-game batch `tools/league.py`
+compares each challenger with v15 in the same games (win % difference and VP difference, paired per game).
+The weakest challenger is replaced by a refined one; a challenger becomes champion at z >= 2 over at
+least 150 games. The last batches confirm the final champion head to head against v15.
+
+New strategy knobs (ai.py): `production_weight` (value of future production, per phase),
+`opening_rounds` / `final_rounds` (move the phase borders) and `by_start` (separate settings for the
+indigo seats 1-2 and the corn seats 3-4).
+
+Starting challengers:
+- **v16** seat-aware opening: indigo seats value production half in the opening, skip the Large Indigo Plant,
+  take Small Market + quarry; corn seats Small Market / Tobacco Storage and an early Mayor.
+- **v17** coffee trading engine in the middle game (Coffee Roaster, Factory, Trader) and a shipping finish (Captain, Harbor).
+- **v18** big-building race: opening 3 rounds, final 4 rounds, stronger Guild Hall / Residence, late City Hall / Customs House.
+
+| batch | games | v15 | v16 | v17 | v18 | note |
+|---|---|---|---|---|---|---|

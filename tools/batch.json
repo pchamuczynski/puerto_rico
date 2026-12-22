@@ -1,10 +1,11 @@
 {
-  "batch": 20,
+  "batch": 21,
   "games": 50,
-  "first_seed": 950,
+  "first_seed": 2000,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v15.json,tools/heuristics/v1.json,tools/heuristics/v15.json,tools/heuristics/v1.json",
+  "heuristics": "tools/heuristics/v15.json,tools/heuristics/v16.json,tools/heuristics/v17.json,tools/heuristics/v18.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
-  "note": "batch 20: final confirmation (batches 16-20), v15 vs v1 - last batch"
+  "reference": "v15",
+  "note": "series 2 (batches 21-40): phase strategies; batch 21: 4-way league v15 (champion), v16 seat-aware opening, v17 coffee trading middle + shipping finish, v18 big-building race with shifted phase borders"
 }

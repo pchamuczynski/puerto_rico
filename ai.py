@@ -236,6 +236,10 @@ NEUTRAL_HEURISTICS = {
     "shipping_weight": 1.0,         # value of the captain phase
     "trading_weight": 1.0,          # value of the trader phase
     "money_weight": 1.0,            # value of doubloons
+    "production_weight": 1.0,       # value of the future production of a production building
+    # Optional: "opening_rounds" (default 4) and "final_rounds" (default 3.0) move the
+    # phase borders; "by_start": {"INDIGO": {...}, "CORN": {...}} overrides any entry
+    # for players who started with that plantation (i.e. by seat).
 }
 
 HEURISTICS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "heuristics.json")
@@ -273,6 +277,32 @@ def strategic_phase(round_number, rounds_left):
     return "middle"
 
 
+TABLES = ("building_bias", "plantation_bias", "role_bias")
+_PROFILES = {}
+
+
+def start_profile(heuristics, start):
+    """The heuristics of a player whose first plantation is `start` (e.g. "INDIGO"):
+    the entries of heuristics["by_start"][start] override the general ones
+    (bias tables are merged entry by entry). Cached, as rollouts ask often."""
+    key = (id(heuristics), start)
+    cached = _PROFILES.get(key)
+    if cached is not None and cached[0] is heuristics:
+        return cached[1]
+    override = heuristics.get("by_start", {}).get(start) if start else None
+    if not override:
+        profile = heuristics
+    else:
+        profile = dict(heuristics)
+        for name, value in override.items():
+            if name in TABLES:
+                profile[name] = {**heuristics.get(name, {}), **value}
+            else:
+                profile[name] = value
+    _PROFILES[key] = (heuristics, profile)
+    return profile
+
+
 def phase_value(value, phase, default):
     """A heuristics entry is a number, or {"opening": x, "middle": y, "final": z}
     (early/mid/late accepted too); missing phases fall back to the default."""
@@ -306,17 +336,32 @@ class HeuristicAI(AbstractPlayer):
     def _me(self):
         return self.game.board.players[self.name] if self.game else self.board
 
+    def _profile(self):
+        """The heuristics for this player: by_start overrides for its starting plantation."""
+        if "by_start" not in self.heuristics:
+            return self.heuristics
+        try:
+            start = self._me().plantations[0].type.name
+        except (AttributeError, IndexError):
+            start = None
+        return start_profile(self.heuristics, start)
+
     def _phase(self, rounds_left):
         round_number = getattr(self.game.board.city, "round", 1) if self.game is not None else 1
+        profile = self._profile()
+        if "opening_rounds" in profile or "final_rounds" in profile:
+            if round_number <= profile.get("opening_rounds", OPENING_ROUNDS):
+                return "opening"
+            return "final" if rounds_left <= profile.get("final_rounds", FINAL_ROUNDS) else "middle"
         return strategic_phase(round_number, rounds_left)
 
     def _weight(self, name, rounds_left):
         """A *_weight entry of the heuristics, for the current phase."""
-        return phase_value(self.heuristics.get(name, 1.0), self._phase(rounds_left), 1.0)
+        return phase_value(self._profile().get(name, 1.0), self._phase(rounds_left), 1.0)
 
     def _bias(self, table, key, rounds_left):
         """A building_bias / plantation_bias / role_bias entry, for the current phase."""
-        value = self.heuristics.get(table, {}).get(key, 0.0)
+        value = self._profile().get(table, {}).get(key, 0.0)
         if table == "role_bias" and isinstance(value, dict) and not any(k in value for k in PHASE_ALIASES):
             # old files: early/mid/late by fixed rounds
             return value.get(game_phase(self.game), 0.0)
@@ -378,9 +423,10 @@ class HeuristicAI(AbstractPlayer):
             plantations = counts[CROP_PLANTATION[crop]]
             useful = min(building.max_workers, max(0, plantations - capacity[crop]))
             potential = min(building.max_workers, max(0, plantations + 2 - capacity[crop])) - useful
-            value += rounds_left * CRAFT_RATE * good_value(pb, crop, mv) * (useful + 0.35 * potential) * staff
+            production = rounds_left * CRAFT_RATE * good_value(pb, crop, mv) * (useful + 0.35 * potential) * staff
             if useful > 0 and capacity[crop] == 0:
-                value += 0.5 + (0.6 * rounds_left * mv if pb.active(BT.FACTORY) else 0.0)
+                production += 0.5 + (0.6 * rounds_left * mv if pb.active(BT.FACTORY) else 0.0)
+            value += production * self._weight("production_weight", rounds_left)
         elif btype in LARGE_BUILDINGS:
             value += self.large_bonus_estimate(pb, btype, rounds_left) * self._weight("large_building_weight", rounds_left)
         else:

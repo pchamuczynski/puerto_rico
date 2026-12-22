@@ -1,0 +1,179 @@
+{
+  "name": "v16",
+  "large_building_weight": {
+    "opening": 1.2,
+    "middle": 1.6,
+    "final": 1.5
+  },
+  "quarry_weight": {
+    "opening": 1.8,
+    "middle": 1.3,
+    "final": 0.6
+  },
+  "money_weight": {
+    "opening": 1.1,
+    "middle": 1.3,
+    "final": 1.0
+  },
+  "trading_weight": {
+    "opening": 1.0,
+    "middle": 1.1,
+    "final": 1.0
+  },
+  "building_bias": {
+    "GUILD_HALL": {
+      "opening": 1.0,
+      "middle": 2.0,
+      "final": 1.5
+    },
+    "FORTRESS": {
+      "opening": 0.5,
+      "middle": 1.2,
+      "final": 1.0
+    },
+    "SMALL_MARKET": {
+      "opening": 1.2,
+      "middle": 0.5,
+      "final": 0.0
+    },
+    "LARGE_MARKET": {
+      "opening": 0.3,
+      "middle": 0.8,
+      "final": 0.0
+    },
+    "TOBACCO_STORAGE": {
+      "opening": 0.8,
+      "middle": 0.0,
+      "final": -0.3
+    },
+    "COFFEE_ROASTER": {
+      "opening": 0.8,
+      "middle": 0.3,
+      "final": 0.0
+    },
+    "LARGE_INDIGO_PLANT": {
+      "opening": -0.6
+    },
+    "WHARF": {
+      "middle": 0.6
+    },
+    "HACIENDA": -0.7,
+    "CONSTRUCTION_HUT": -0.6,
+    "HOSPICE": {
+      "middle": -0.3
+    },
+    "LARGE_WAREHOUSE": -0.3
+  },
+  "plantation_bias": {
+    "QUARRY": {
+      "opening": 0.5
+    },
+    "INDIGO": {
+      "opening": -0.3
+    },
+    "TOBACCO": {
+      "opening": 0.2
+    }
+  },
+  "role_bias": {
+    "TRADER": {
+      "opening": 0.2,
+      "middle": 0.2
+    },
+    "CRAFTSMAN": {
+      "final": -0.3
+    },
+    "PROSPECTOR": {
+      "final": -0.3
+    },
+    "BUILDER": {
+      "final": 0.3
+    }
+  },
+  "comment": "v15 + seat-aware opening. Indigo starts (seats 1-2) value production half in the opening and avoid the Large Indigo Plant: Small Market and a quarry first. Corn starts (seats 3-4) push Tobacco Storage / Small Market and an early Mayor.",
+  "heuristics": [
+    "Opening, indigo start: Small Market and a quarry first, no Large Indigo Plant, fewer Prospectors.",
+    "Opening, corn start: Small Market or Tobacco Storage first; Mayor early.",
+    "Middle and final rounds: as v15."
+  ],
+  "by_start": {
+    "INDIGO": {
+      "building_bias": {
+        "SMALL_MARKET": {
+          "opening": 2.0,
+          "middle": 0.5,
+          "final": 0.0
+        },
+        "LARGE_INDIGO_PLANT": {
+          "opening": -3.0,
+          "middle": -0.3
+        },
+        "SMALL_INDIGO_PLANT": {
+          "opening": -0.3
+        }
+      },
+      "plantation_bias": {
+        "QUARRY": {
+          "opening": 0.9
+        },
+        "INDIGO": {
+          "opening": -0.6
+        },
+        "TOBACCO": {
+          "opening": 0.2
+        }
+      },
+      "role_bias": {
+        "PROSPECTOR": {
+          "opening": -0.2,
+          "final": -0.3
+        },
+        "TRADER": {
+          "opening": 0.2,
+          "middle": 0.2
+        },
+        "CRAFTSMAN": {
+          "final": -0.3
+        },
+        "BUILDER": {
+          "final": 0.3
+        }
+      },
+      "production_weight": {
+        "opening": 0.5
+      }
+    },
+    "CORN": {
+      "building_bias": {
+        "TOBACCO_STORAGE": {
+          "opening": 1.1,
+          "middle": 0.0,
+          "final": -0.3
+        },
+        "SMALL_MARKET": {
+          "opening": 1.4,
+          "middle": 0.5,
+          "final": 0.0
+        }
+      },
+      "role_bias": {
+        "MAYOR": {
+          "opening": 0.2
+        },
+        "TRADER": {
+          "opening": 0.2,
+          "middle": 0.2
+        },
+        "CRAFTSMAN": {
+          "final": -0.3
+        },
+        "PROSPECTOR": {
+          "final": -0.3
+        },
+        "BUILDER": {
+          "final": 0.3
+        }
+      }
+    }
+  }
+}
