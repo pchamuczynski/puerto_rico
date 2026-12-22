@@ -253,8 +253,34 @@ def load_heuristics(path=None):
 
 
 def game_phase(game):
+    """Fixed-round phases, kept for the role_bias tables of older heuristics files."""
     round_number = getattr(game.board.city, "round", 1) if game is not None else 1
     return "early" if round_number <= 5 else ("mid" if round_number <= 11 else "late")
+
+
+OPENING_ROUNDS = 4      # rounds 1-4 are the opening
+FINAL_ROUNDS = 3.0      # the final rounds: the game is expected to end within 3 rounds
+PHASE_ALIASES = {"opening": "early", "middle": "mid", "final": "late"}
+
+
+def strategic_phase(round_number, rounds_left):
+    """opening, middle or final: the final rounds are measured from the
+    estimated end of the game, not from a fixed round number."""
+    if round_number <= OPENING_ROUNDS:
+        return "opening"
+    if rounds_left <= FINAL_ROUNDS:
+        return "final"
+    return "middle"
+
+
+def phase_value(value, phase, default):
+    """A heuristics entry is a number, or {"opening": x, "middle": y, "final": z}
+    (early/mid/late accepted too); missing phases fall back to the default."""
+    if isinstance(value, dict):
+        if phase in value:
+            return value[phase]
+        return value.get(PHASE_ALIASES.get(phase, phase), default)
+    return value
 
 
 class HeuristicAI(AbstractPlayer):
@@ -280,11 +306,27 @@ class HeuristicAI(AbstractPlayer):
     def _me(self):
         return self.game.board.players[self.name] if self.game else self.board
 
+    def _phase(self, rounds_left):
+        round_number = getattr(self.game.board.city, "round", 1) if self.game is not None else 1
+        return strategic_phase(round_number, rounds_left)
+
+    def _weight(self, name, rounds_left):
+        """A *_weight entry of the heuristics, for the current phase."""
+        return phase_value(self.heuristics.get(name, 1.0), self._phase(rounds_left), 1.0)
+
+    def _bias(self, table, key, rounds_left):
+        """A building_bias / plantation_bias / role_bias entry, for the current phase."""
+        value = self.heuristics.get(table, {}).get(key, 0.0)
+        if table == "role_bias" and isinstance(value, dict) and not any(k in value for k in PHASE_ALIASES):
+            # old files: early/mid/late by fixed rounds
+            return value.get(game_phase(self.game), 0.0)
+        return phase_value(value, self._phase(rounds_left), 0.0)
+
     def _context(self):
         if self.game is None:
             return 8.0, money_value(8.0)
         rounds_left = remaining_rounds(self.game)
-        return rounds_left, money_value(rounds_left) * self.heuristics["money_weight"]
+        return rounds_left, money_value(rounds_left) * self._weight("money_weight", rounds_left)
 
     def plantation_value(self, pb, ptype, rounds_left, mv):
         if len(pb.plantations) >= 12:
@@ -295,8 +337,8 @@ class HeuristicAI(AbstractPlayer):
             quarries = counts[PT.QUARRY]
             if quarries >= 4:
                 return 0.1
-            return (rounds_left * 0.7 * mv * staff * (1.0 - 0.15 * quarries) * self.heuristics["quarry_weight"]
-                    + self.heuristics["plantation_bias"].get("QUARRY", 0.0))
+            return (rounds_left * 0.7 * mv * staff * (1.0 - 0.15 * quarries) * self._weight("quarry_weight", rounds_left)
+                    + self._bias("plantation_bias", "QUARRY", rounds_left))
         crop = PLANTATION_CROP[ptype]
         if crop == CT.CORN:
             unit = 1.0
@@ -306,7 +348,7 @@ class HeuristicAI(AbstractPlayer):
             unit *= 0.6
         diversity = 0.5 if counts[ptype] == 0 else 0.0
         return (rounds_left * CRAFT_RATE * good_value(pb, crop, mv) * unit * staff + diversity
-                + self.heuristics["plantation_bias"].get(ptype.name, 0.0))
+                + self._bias("plantation_bias", ptype.name, rounds_left))
 
     def large_bonus_estimate(self, pb, btype, rounds_left):
         if btype == BT.GUILD_HALL:
@@ -340,7 +382,7 @@ class HeuristicAI(AbstractPlayer):
             if useful > 0 and capacity[crop] == 0:
                 value += 0.5 + (0.6 * rounds_left * mv if pb.active(BT.FACTORY) else 0.0)
         elif btype in LARGE_BUILDINGS:
-            value += self.large_bonus_estimate(pb, btype, rounds_left) * self.heuristics["large_building_weight"]
+            value += self.large_bonus_estimate(pb, btype, rounds_left) * self._weight("large_building_weight", rounds_left)
         else:
             full = full_production(pb)
             production_total = sum(full.values())
@@ -348,7 +390,7 @@ class HeuristicAI(AbstractPlayer):
             if btype == BT.FACTORY:
                 crop_types = max(crop_types, 1)
             value += rounds_left * staff * building_round_utility(pb, btype, mv, production_total, crop_types)
-        return value + self.heuristics["building_bias"].get(btype.name, 0.0)
+        return value + self._bias("building_bias", btype.name, rounds_left)
 
     def build_options(self, pb, discount):
         city = self.game.board.city
@@ -561,15 +603,15 @@ class HeuristicAI(AbstractPlayer):
             theirs = [self.craft_gain(players[o], False, mv) for o in others]
         elif rtype == RT.TRADER:
             gains = self.trade_gains(mv)
-            weight = self.heuristics["trading_weight"]
+            weight = self._weight("trading_weight", rounds_left)
             mine, theirs = gains[me] * weight, [gains[o] * weight for o in others]
         elif rtype == RT.CAPTAIN:
             gains = self.captain_gains(mv)
-            weight = self.heuristics["shipping_weight"]
+            weight = self._weight("shipping_weight", rounds_left)
             mine, theirs = gains[me] * weight, [gains[o] * weight for o in others]
         else:  # prospector
             mine, theirs = mv, [0.0]
-        bias = self.heuristics["role_bias"].get(rtype.name, {}).get(game_phase(game), 0.0)
+        bias = self._bias("role_bias", rtype.name, rounds_left)
         return mine - 0.8 * sum(theirs) / max(1, len(theirs)) + role.coins * mv + bias
 
     # -- callbacks -----------------------------------------------------------

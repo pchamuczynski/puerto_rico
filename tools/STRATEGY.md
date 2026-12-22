@@ -40,6 +40,24 @@ World Champion results, and a new candidate would need about 400 games to show a
 the remaining 450 games (batches 12-20) are the final confirmation: v3 (best World Champion record,
 55.0% and +0.94 VP) against v1.
 
+## Game phases (tools/phases.py, results in tools/results/phases.md)
+
+Opening = rounds 1-4, final = the last 3 rounds, middle = the rest (games last 15.6 rounds on average).
+The bots can now weigh every heuristic per phase (`{"opening": x, "middle": y, "final": z}` in a
+heuristics file; the final rounds are measured from the bot's estimate of the game end).
+Over the 600 World Champion games so far:
+
+- Opening: Coffee Roaster (47% win rate), Tobacco Storage (40%), a quarry (37%), Small Market (30%),
+  the Trader role (30%). Worst: Large Indigo Plant (21%) and indigo plantations (22%).
+- Middle game: Guild Hall (62%), Wharf (56%), Residence (50%), Fortress (42%), Large Market (32%);
+  selling coffee (47%) and tobacco (37%). Worst: Construction Hut (20%), Hospice (21%), Hacienda (22%);
+  selling indigo or sugar.
+- Final rounds: Guild Hall (54%), Fortress (46%). Worst: Craftsman and Prospector (21%), selling sugar
+  (17%), and still buying small buildings such as Tobacco Storage (19%).
+- Winners spend 30% more on buildings in the middle game (13.8 vs 10.6 doubloons) and sell more goods.
+
+v15 = v3 made phase-aware along these lines; screened at level 4 against v1 and against v3.
+
 ## Current top 5 heuristics (v3, being tested in batches 3-4)
 
 1. **Plan for a large building** (Guild Hall, Fortress): owning one roughly triples the win rate.

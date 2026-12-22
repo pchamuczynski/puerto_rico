@@ -1,0 +1,40 @@
+{
+  "name": "v15",
+  "comment": "v3 made phase-aware, from tools/results/phases.md (600 World Champion games, batches 1-12). Opening: production of the valuable crops, quarries, Small Market. Middle game: Guild Hall / Fortress / Wharf, Large Market, sell coffee and tobacco. Final rounds: finish a large building; no more Craftsman or Prospector for little gain.",
+  "heuristics": [
+    "1. Opening (rounds 1-4): take a quarry, buy a Small Market and a Tobacco Storage or Coffee Roaster; avoid an early Large Indigo Plant and indigo plantations.",
+    "2. Middle game: save up for a Guild Hall or Fortress (doubloons are worth most now); Wharf and Large Market are the best support buildings.",
+    "3. Middle game: sell coffee and tobacco through the Trader; skip Construction Hut, Hospice and Hacienda.",
+    "4. Final rounds: buy and man a large building; quarries are no longer worth a Settler pick.",
+    "5. Final rounds: prefer Builder and Captain over Craftsman and Prospector."
+  ],
+  "large_building_weight": {"opening": 1.2, "middle": 1.6, "final": 1.5},
+  "quarry_weight": {"opening": 1.8, "middle": 1.3, "final": 0.6},
+  "money_weight": {"opening": 1.1, "middle": 1.3, "final": 1.0},
+  "trading_weight": {"opening": 1.0, "middle": 1.1, "final": 1.0},
+  "building_bias": {
+    "GUILD_HALL": {"opening": 1.0, "middle": 2.0, "final": 1.5},
+    "FORTRESS": {"opening": 0.5, "middle": 1.2, "final": 1.0},
+    "SMALL_MARKET": {"opening": 1.2, "middle": 0.5, "final": 0.0},
+    "LARGE_MARKET": {"opening": 0.3, "middle": 0.8, "final": 0.0},
+    "TOBACCO_STORAGE": {"opening": 0.8, "middle": 0.0, "final": -0.3},
+    "COFFEE_ROASTER": {"opening": 0.8, "middle": 0.3, "final": 0.0},
+    "LARGE_INDIGO_PLANT": {"opening": -0.6},
+    "WHARF": {"middle": 0.6},
+    "HACIENDA": -0.7,
+    "CONSTRUCTION_HUT": -0.6,
+    "HOSPICE": {"middle": -0.3},
+    "LARGE_WAREHOUSE": -0.3
+  },
+  "plantation_bias": {
+    "QUARRY": {"opening": 0.5},
+    "INDIGO": {"opening": -0.3},
+    "TOBACCO": {"opening": 0.2}
+  },
+  "role_bias": {
+    "TRADER": {"opening": 0.2, "middle": 0.2},
+    "CRAFTSMAN": {"final": -0.3},
+    "PROSPECTOR": {"final": -0.3},
+    "BUILDER": {"final": 0.3}
+  }
+}
