@@ -11,12 +11,19 @@ Raw games and summaries: `tools/results/batchNN.jsonl` / `.md`.
 
 ## Batches
 
+A candidate is accepted when its pooled win share against the best version is
+at least 2 standard errors above 50% (`tools/compare.py`), dropped when 2 below
+or still unclear after 3 batches. The last 300 games confirm the final best
+version against v1.
+
+
 | batch | games | versions (seats) | result | best so far |
 |---|---|---|---|---|
 | 1 | 50 | v1 x4 | baseline self-play; winners avg 38.7 VP; 41/50 games end when colonists run out | v1 |
-| 2 | 50 | v2 x2 vs v1 x2 | v2 21.5% vs v1 28.5% wins: v2 avoided Hacienda and took Builder more, but got no more large buildings | v1 |
+| 2 | 50 | v2 x2 vs v1 x2 | v2 win share 43% +-7 (not clear); v2 avoided Hacienda, took Builder more, no more large buildings; dropped | v1 |
+| 3 | 50 | v3 x2 vs v1 x2 | v3 win share 58% +-7 (z +1.2), +1.1 VP; more large buildings (0.43 vs 0.25) and quarries (0.19 vs 0.05); continues | v1 |
 
-## Current top 5 heuristics (v3, being tested in batch 3)
+## Current top 5 heuristics (v3, being tested in batches 3-4)
 
 1. **Plan for a large building** (Guild Hall, Fortress): owning one roughly triples the win rate.
 2. **Take quarries**: a large building costs 10 doubloons; quarries cut that by up to 4 (the bots almost never take them).
