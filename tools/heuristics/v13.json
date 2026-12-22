@@ -1,0 +1,23 @@
+{
+  "name": "v13",
+  "comment": "v8 with money valued even higher (x1.45).",
+  "heuristics": [
+    "1. Make a large building (Guild Hall, Fortress) the mid-game goal and value its bonus highly.",
+    "2. Value doubloons much more: money buys the large building (money x1.3).",
+    "3. Take quarries to cut the large building's price.",
+    "4. Open with a Small Market (and value the Large Market).",
+    "5. Skip Hacienda, Construction Hut and Large Warehouse."
+  ],
+  "large_building_weight": 1.8,
+  "quarry_weight": 2.0,
+  "money_weight": 1.45,
+  "building_bias": {
+    "GUILD_HALL": 3.0,
+    "FORTRESS": 2.0,
+    "SMALL_MARKET": 2.0,
+    "LARGE_MARKET": 1.0,
+    "HACIENDA": -1.4,
+    "CONSTRUCTION_HUT": -1.0,
+    "LARGE_WAREHOUSE": -1.0
+  }
+}

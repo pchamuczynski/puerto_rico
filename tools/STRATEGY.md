@@ -47,5 +47,7 @@ v2's role preferences were dropped: the World Champion already searches over rol
 | v8 | v3 x2 (money x1.3) | 59.6% +-2.3 | +0.96 |
 | v9 | v3 + money x1.3, trading x1.15 | 59.2% +-2.4 | +0.76 |
 | v10 | v3 + shipping x0.85 | 54.3% +-2.4 | +0.45 |
+| v11 | v8 + trading x1.15, shipping x0.9 | 52.8% +-2.4 | +0.23 |
+| v12 | v3 x2.5 | 52.5% +-2.4 | +0.49 |
 
 Only the combination of v3's parts helps, and it was too timid: at double strength (v8) it clearly beats v1.
