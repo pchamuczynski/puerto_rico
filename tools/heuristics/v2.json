@@ -1,0 +1,20 @@
+{
+  "name": "v2",
+  "comment": "From batch 1 (50 World Champion games).",
+  "heuristics": [
+    "1. Plan for a large building: owning one triples the win rate (16% -> 44%, two -> 69%). Guild Hall and Fortress are the best.",
+    "2. Open with a Small Market: best first building (40% wins); markets fund the large building.",
+    "3. Skip Hacienda, Construction Hut and Large Warehouse: owners win less (14-22%).",
+    "4. Build and trade more, settle less: winners take Builder and Trader more often, Settler and Craftsman less.",
+    "5. Don't open with Mayor (17% wins as first role); prefer sugar or corn as the first plantation, not indigo or coffee."
+  ],
+  "large_building_weight": 1.4,
+  "building_bias": {"GUILD_HALL": 1.5, "FORTRESS": 1.0, "SMALL_MARKET": 1.0, "LARGE_MARKET": 0.5,
+                    "HACIENDA": -1.0, "CONSTRUCTION_HUT": -0.5, "LARGE_WAREHOUSE": -0.5},
+  "role_bias": {"BUILDER": {"early": 0.3, "mid": 0.3},
+                "TRADER": {"early": 0.3},
+                "SETTLER": {"early": -0.3, "mid": -0.3, "late": -0.3},
+                "CRAFTSMAN": {"mid": -0.3, "late": -0.3},
+                "MAYOR": {"early": -0.3}},
+  "plantation_bias": {"CORN": 0.3, "SUGAR": 0.3, "INDIGO": -0.3, "COFFEE": -0.2}
+}
