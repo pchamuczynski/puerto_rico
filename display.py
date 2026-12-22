@@ -4,6 +4,7 @@ import sys
 
 import pygame
 from board import *
+import graphics as gfx
 
 PLAYER_BOARD_COLOR = (101, 173, 81)
 CITY_BOARD_COLOR = (153, 102, 255)
@@ -76,250 +77,186 @@ class CityBoard:
         self.building_rects = {}     # {building: rect}
         self.plantation_rects = []   # [(index, plantation type, rect)]
         self.quarry_rect = None
+        self.hints = []              # [(rect, (title, details, text))] for hover help
         self.bottom = self.y
+        self.right = self.x
+        self.ships_right = self.x
 
     def draw(self, city_board, plantation_size, building_size, crop_size):
         self.reset_hit_areas()
-        pygame.draw.rect(self.screen, CITY_BOARD_COLOR, (self.x, self.y, self.width, self.height))
+        self.screen.blit(gfx.sea_background(self.width, self.height), (self.x, self.y))
         self.plantation_size = plantation_size
         self.crop_size = crop_size
 
         y = self.__draw_title()
 
-        (x1, y) = self.__draw_label(f"Round: {city_board.round}", self.label_font_size, self.x, y)
-        
-        status_font_size = 3 * self.label_font_size // 4        
-        (x2, y1) = self.__draw_label(f"Arriving workers : {city_board.available_workers}", status_font_size, self.x, y)
-        x = max(x2 + MARGIN, self.x + (self.width // 4))
-        (x3, y1) = self.__draw_label(f"Remaining workers: {city_board.total_workers}", status_font_size, x, y)
-        x = max(x3 + MARGIN, self.x + (2 * self.width // 4))
-        (x4, y1) = self.__draw_label(f"Remaining export points: {city_board.available_points}", status_font_size, x, y)
-        
-        y = y1
-        
+        status_size = max(10, 3 * self.label_font_size // 4)
+        icon = status_size + 4
+        x = self.x + MARGIN
+        x = self.__draw_stat(pygame.Surface((0, icon), pygame.SRCALPHA), f"Round {city_board.round}", self.label_font_size, x, y)
+        x = self.__draw_stat(gfx.colonist(icon), f"Colonist ship: {city_board.available_workers}", status_size, x, y)
+        x = self.__draw_stat(gfx.colonist(icon), f"Colonists left: {city_board.total_workers}", status_size, x, y)
+        self.__draw_stat(gfx.vp_chip(icon), f"VP chips left: {city_board.available_points}", status_size, x, y)
+        y += icon + (MARGIN // 2 if self.compact else MARGIN)
+
         (x, y_rp) = self.__draw_remaining_plantations(city_board.plantations_storage, city_board.remaining_quarries, self.x, y, plantation_size)
         x = max(x, self.x + (self.width // 2))
         y_ap = self.__draw_available_plantations(city_board.available_plantations, x, y, plantation_size)
         y = max(y_rp, y_ap)
-        
+
         (x_rc, y_rc) = self.__draw_remaining_crops(city_board.available_crops, self.x, y, crop_size)
         (x_m, y_m) = self.__draw_market(city_board.market, self.x, y_rc, crop_size)
 
         x = max(x_rc, x_m, self.x + (self.width // 2))
-        
+
         (x, y_s) = self.__draw_ships(city_board.ships, x, y, crop_size)
         y = max(y_m, y_s)
-        
+
         y = self.__draw_buildings(city_board.available_buildings, self.x, y, building_size)
 
         self.bottom = self.__draw_available_roles(city_board.available_roles, self.x, y)
-        
+        rects = ([r for _, r in self.role_rects] + list(self.building_rects.values())
+                 + [r for *_, r in self.plantation_rects] + ([self.quarry_rect] if self.quarry_rect else []))
+        self.right = max([r.right for r in rects] + [self.ships_right, self.x])
+
+    def __draw_stat(self, icon, text, size, x, y):
+        """An icon followed by a label; returns the x after it."""
+        self.screen.blit(icon, (x, y + MARGIN // 2))
+        label = gfx.outlined_text(text, size, bold=False)
+        self.screen.blit(label, (x + icon.get_width() + 4, y + MARGIN // 2 + (icon.get_height() - label.get_height()) // 2))
+        return x + icon.get_width() + 4 + label.get_width() + 2 * MARGIN
+
     def __draw_title(self):
         title_font_size = min(30, max(14, self.height // 30))
-        font = cached_font('Arial', title_font_size)
-        text = font.render("SAN JUAN", True, WHITE)
+        text = gfx.outlined_text("SAN JUAN", title_font_size, (255, 236, 170), (60, 30, 10))
+        if text.get_width() > self.width - 2 * MARGIN:
+            text = pygame.transform.smoothscale(text, (self.width - 2 * MARGIN, text.get_height()))
         rect = text.get_rect()
         rect.centerx = self.x + (self.width // 2)
-        rect.top = self.y + MARGIN
-        if text.get_width() > self.width - 2 * MARGIN:
-            text = pygame.transform.scale(text, (self.width - 2 * MARGIN, text.get_height()))
-        
+        rect.top = self.y + MARGIN // 2
         self.screen.blit(text, rect)
-        return self.y + MARGIN + title_font_size + (MARGIN // 2 if self.compact else MARGIN)
-    
+        return self.y + MARGIN // 2 + text.get_height() + (MARGIN // 4 if self.compact else MARGIN // 2)
+
     def __draw_label(self, label_text, label_size, x, y):
-        font = cached_font('Arial', label_size)
-        text = font.render(label_text, True, WHITE)
+        text = gfx.outlined_text(label_text, label_size, (255, 246, 220), (20, 30, 50), bold=False)
         rect = text.get_rect()
-        rect.topleft = (x + MARGIN, y + MARGIN)        
-        self.screen.blit(text, rect)        
+        rect.topleft = (x + MARGIN, y + MARGIN)
+        self.screen.blit(text, rect)
         gap = MARGIN // 2 if self.compact else MARGIN
         return (x + text.get_width(), y + gap + label_size + gap)
-        
+
+    def __count_badge(self, rect, count, size):
+        label = gfx.outlined_text(str(count), max(9, size))
+        self.screen.blit(label, label.get_rect(bottomright=(rect.right + 1, rect.bottom + 2)))
+
     def __draw_remaining_plantations(self, remaining_plantations, remaining_quarries, x, y, plantation_size):
-        w, y = self.__draw_label("Remaining plantations:", self.label_font_size, self.x, y)
-        
-        amount_font_size = 3 * self.plantation_size // 4
-        amount_font = cached_font('Arial', amount_font_size)            
+        w, y = self.__draw_label("Plantations left:", self.label_font_size, self.x, y)
         for i, plantation_type in enumerate(Plantation.PlantationType):
-            plantation_offset = (self.width - 6 * plantation_size - 2 * MARGIN) // 5
-            plantation_offset = MARGIN
-            plantation_x = x + MARGIN + i * (plantation_size + plantation_offset)
-            plantation = pygame.Surface((plantation_size, plantation_size))
-            plantation.fill(PLANTATIONS[plantation_type])
+            plantation_x = x + MARGIN + i * (plantation_size + MARGIN)
+            rect = pygame.Rect(plantation_x, y, plantation_size, plantation_size)
             count = remaining_plantations.count(plantation_type)
             if plantation_type == Plantation.PlantationType.QUARRY:
                 count = remaining_quarries
-                self.quarry_rect = pygame.Rect(plantation_x, y, plantation_size, plantation_size)
-            amount_text = amount_font.render(str(count), True, BLACK)
-            rect = amount_text.get_rect()
-            rect.center = (plantation_size // 2, plantation_size // 2)
-            plantation.blit(amount_text, rect)
-            self.screen.blit(plantation, (plantation_x, y))
-        
-        return (plantation_x +plantation_size + MARGIN, y + self.plantation_size + MARGIN)
-        
+                self.quarry_rect = rect
+            gfx.shadow(self.screen, rect, 4, 2)
+            self.screen.blit(gfx.plantation_tile(plantation_type, plantation_size), rect)
+            self.__count_badge(rect, count, plantation_size // 2)
+            self.hints.append((rect, plantation_tooltip(plantation_type, f"supply:{count}")))
+        return (plantation_x + plantation_size + MARGIN, y + self.plantation_size + MARGIN)
+
     def __draw_available_plantations(self, available_plantations, x, y, plantation_size):
-        w, y = self.__draw_label("Available plantations:", self.label_font_size, x, y)
-
-        # plantation_offset = max(MARGIN, (self.width - 6 * plantation_size - 2 * MARGIN) // 10)
-        plantation_offset = MARGIN
+        w, y = self.__draw_label("Plantations to choose:", self.label_font_size, x, y)
         for i, plantation_type in enumerate(available_plantations):
-            plantation_x = x + MARGIN + i * (plantation_size + plantation_offset)
-            plantation = pygame.Surface((plantation_size, plantation_size))
-            plantation.fill(PLANTATIONS[plantation_type])
-            self.screen.blit(plantation, (plantation_x, y))
-            self.plantation_rects.append((i, plantation_type, pygame.Rect(plantation_x, y, plantation_size, plantation_size)))
-            
+            plantation_x = x + MARGIN + i * (plantation_size + MARGIN)
+            rect = pygame.Rect(plantation_x, y, plantation_size, plantation_size)
+            gfx.shadow(self.screen, rect, 4, 2)
+            self.screen.blit(gfx.plantation_tile(plantation_type, plantation_size), rect)
+            self.plantation_rects.append((i, plantation_type, rect))
+            self.hints.append((rect, plantation_tooltip(plantation_type, "choose")))
         return y + MARGIN + plantation_size
-    
+
     def __draw_market(self, market, x, y, crop_size):
-        w, y = self.__draw_label("Market:", self.label_font_size, x, y)
+        w, y = self.__draw_label("Trading house:", self.label_font_size, x, y)
+        stall = gfx.market_stall(4, crop_size, MARGIN // 2)
+        self.screen.blit(stall, (x + MARGIN, y))
+        for i, crop_type in enumerate(market[:4]):
+            rect = pygame.Rect(x + MARGIN + 4 + i * (crop_size + MARGIN // 2), y + 4, crop_size, crop_size)
+            self.screen.blit(gfx.barrel(crop_type, crop_size), rect)
+            self.hints.append((rect, crop_tooltip(crop_type, f"Sold to the trading house ({len(market)} of 4 places taken). "
+                                                             "Nobody may sell another " + str(crop_type).lower() +
+                                                             " until it is emptied, after a Trader phase that fills it")))
+        return (x + MARGIN + stall.get_width() + MARGIN, y + MARGIN + stall.get_height())
 
-        # crop_offset = min(4 * MARGIN, (self.width - 4 * crop_size - 2 * MARGIN) // 3)
-        crop_offset = MARGIN
-        crop_x = x + MARGIN
-        for i in range(4):
-            crop = pygame.Surface((crop_size, crop_size))
-
-            if len(market) <= i:
-                crop.set_alpha(128)
-            else:
-                crop.fill(CROPS[market[i]])
-                
-            self.screen.blit(crop, (crop_x, y))
-            crop_x += crop_size + crop_offset
-            
-        return (crop_x + crop_size + MARGIN, y + MARGIN + crop_size)
-    
     def __draw_ships(self, ships, x, y, crop_size):
-        w, y = self.__draw_label("Ships:", self.label_font_size, x, y)
-        
-        # crop_offset = min(4 * MARGIN, (self.width - 7 * crop_size - 2 * MARGIN) // 8)
-        crop_offset = MARGIN
+        w, y = self.__draw_label("Cargo ships:", self.label_font_size, x, y)
+        right = x
         for ship in ships:
-            for i in range(ship.capacity):
-                ship_x = x + MARGIN + i * (crop_size + crop_offset)
-                crop_surf = pygame.Surface((crop_size, crop_size))
-                if i < ship.amount:
-                    crop_surf.fill(CROPS[ship.crop_type])
-                else:
-                    crop_surf.set_alpha(128)
-                self.screen.blit(crop_surf, (ship_x, y))
-                
-            y += crop_size + MARGIN
-        
-        return (x + crop_size + MARGIN, y)
-    
+            sprite = gfx.ship(ship.capacity, ship.crop_type, ship.amount, crop_size, MARGIN // 2)
+            self.screen.blit(sprite, (x + MARGIN, y))
+            if ship.amount and ship.crop_type is not None:
+                full = "full: it sails at the end of the Captain phase" if ship.amount >= ship.capacity \
+                    else f"only {str(ship.crop_type).lower()} can be added"
+                rect = pygame.Rect(x + MARGIN, y, sprite.get_width(), sprite.get_height())
+                self.hints.append((rect, crop_tooltip(ship.crop_type,
+                                   f"{ship.amount} of {ship.capacity} on this ship; {full}")))
+            else:
+                rect = pygame.Rect(x + MARGIN, y, sprite.get_width(), sprite.get_height())
+                self.hints.append((rect, (f"Cargo ship ({ship.capacity} goods)",
+                                          "Empty: the first good loaded decides what it carries",
+                                          "Each ship carries one kind of good, and no two ships carry the same kind.")))
+            right = max(right, x + MARGIN + sprite.get_width())
+            y += sprite.get_height() + MARGIN // 2
+        self.ships_right = right
+        return (right + MARGIN, y + MARGIN // 2)
+
     def __draw_buildings(self, buildings, x, y, building_size):
-        (w, y) = self.__draw_label("Available buildings:", self.label_font_size, x, y)
+        (w, y) = self.__draw_label("Buildings for sale:", self.label_font_size, x, y)
         discount_font_size = int(self.label_font_size * 0.8)
         for i in range(4):
             max_discount = i + 1
+            if not any(b.max_discount == max_discount and n > 0 for b, n in buildings.items()):
+                continue  # this row is sold out
             if self.compact:
                 y += MARGIN // 2
             else:
-                w, y = self.__draw_label(f"Max discount {max_discount}:", discount_font_size, self.x, y)
+                w, y = self.__draw_label(f"Max quarry discount {max_discount}:", discount_font_size, self.x, y)
             for i, building in enumerate({building: buildings[building] for building in buildings.keys() if building.max_discount == max_discount and buildings[building] > 0}):
                 amount = buildings[building]
                 building_x = x + MARGIN + i * (building_size[0] + MARGIN)
-                self.__draw_building(building, amount, building_x, y, building_size)
-                self.building_rects[building] = pygame.Rect(building_x, y, building_size[0], building_size[1])
+                rect = pygame.Rect(building_x, y, building_size[0], building_size[1])
+                gfx.shadow(self.screen, rect, 5, 2)
+                self.screen.blit(gfx.building_card(building.type, building_size[0], building_size[1], building.points,
+                                                   cost=building.cost, amount=amount,
+                                                   large=building.spaces_occupied > 1), rect)
+                self.building_rects[building] = rect
             y += building_size[1] + MARGIN
-            
+
         return y
-                    
-    def __draw_building(self, building, amount, x, y, building_size):
-        building_width = building_size[0]
-        building_height = building_size[1]
-        text_margin_width = int(building_width * 0.03)
-        text_margin_height = int(building_height * 0.03)
-        type_font_size = building_size[1] // 4
-        price_font_size = building_size[1] // 3
-        type_font = cached_font('Arial', type_font_size)
-        price_font = cached_font('Arial', price_font_size, bold=True)
-        
-        building_surf = pygame.Surface(building_size)
-        color = WHITE
-        if building.type == Building.BuildingType.SMALL_INDIGO_PLANT or building.type == Building.BuildingType.LARGE_INDIGO_PLANT:
-            color = INDIGO_PLANT_COLOR
-        elif building.type == Building.BuildingType.SMALL_SUGAR_MILL or building.type == Building.BuildingType.LARGE_SUGAR_MILL:
-            color = SUGAR_MILL_COLOR
-        elif building.type == Building.BuildingType.TOBACCO_STORAGE:
-            color = TOBACCO_STORAGE_COLOR
-        elif building.type == Building.BuildingType.COFFEE_ROASTER:
-            color = COFFEE_ROASTER_COLOR
-        elif building.spaces_occupied > 1:
-            color = LARGE_BUILDING_COLOR
-        else:
-            color = CITY_BUILDING_COLOR
-        building_surf.fill(color)
-        
-        text_to_write = str(building.type).replace('_', ' ')
-        #print all words but the last in line 1                
-        line_1_text = text_to_write.split(' ')[:-1]
-        line_2_text = text_to_write.split(' ')[-1:]
-        line_1 = type_font.render(' '.join(line_1_text), True, BLACK)
-        if line_1.get_width() > building_width - 2 * text_margin_width:
-            #scale down the line
-            line_1 = pygame.transform.scale(line_1, (building_width - 2 * text_margin_width, line_1.get_height()))                        
-        building_surf.blit(line_1, (text_margin_width, text_margin_height))
-        if len(line_2_text) > 0:
-            line_2 = type_font.render(line_2_text[0], True, BLACK)
-            building_surf.blit(line_2, (text_margin_width, 2 * text_margin_height + type_font_size))
-        
-        price_text = price_font.render(str(building.cost), True, BLACK)
-        amount_text = price_font.render(f"({amount})", True, BLACK)
-        building_surf.blit(price_text, (text_margin_width, building_height - price_text.get_height() - text_margin_height))
-        building_surf.blit(amount_text, (building_width - amount_text.get_width() - text_margin_width, building_height - amount_text.get_height() - text_margin_height))
-        
-        self.screen.blit(building_surf, (x, y))
-        
+
     def __draw_remaining_crops(self, remaining_crops, x, y, crop_size):
-        w, y = self.__draw_label("Remaining crops:", self.label_font_size, x, y)
-        
-        font = cached_font('Arial', 2 * crop_size // 3)
+        w, y = self.__draw_label("Goods in supply:", self.label_font_size, x, y)
         crop_x = x + MARGIN
         for crop_type, amount in remaining_crops.items():
-            crop_surf = pygame.Surface((crop_size, crop_size))
-            crop_surf.fill(CROPS[crop_type])
-            amount_text = font.render(str(amount), True, BLACK)
-            
-            text_margin_x = (self.crop_size - amount_text.get_width()) // 2
-            text_margin_y = (self.crop_size - amount_text.get_height()) // 2
-            crop_surf.blit(amount_text, (text_margin_x, text_margin_y))
-
-            self.screen.blit(crop_surf, (crop_x, y))            
+            rect = pygame.Rect(crop_x, y, crop_size, crop_size)
+            self.screen.blit(gfx.barrel(crop_type, crop_size), rect)
+            self.__count_badge(rect, amount, crop_size * 2 // 3)
+            self.hints.append((rect, crop_tooltip(crop_type, f"{amount} barrels left in the supply")))
             crop_x += crop_size + MARGIN
-            
         return (crop_x + crop_size + MARGIN, y + crop_size + MARGIN)
 
     def __draw_available_roles(self, available_roles, x, y):
-        w, y = self.__draw_label("Available roles:", self.label_font_size, x, y)
-        role_width = (self.width - 2 * MARGIN) // 10
-        role_height = role_width // 3
-        
+        w, y = self.__draw_label("Roles to choose:", self.label_font_size, x, y)
+        self.role_slots = max(getattr(self, "role_slots", 6), len(available_roles))
+        role_width = min(150, (self.width - 2 * MARGIN) // self.role_slots - MARGIN // 2)
+        role_height = max(18, int(role_width * 0.42))
+
         role_x = x + MARGIN
-        
         for role in available_roles:
-            role_surface = pygame.Surface((role_width, role_height))
-            role_surface.fill(WHITE)
-            role_font_size = 2 * role_height // 5
-            role_font = cached_font('Arial', role_font_size)
-            label = str(role.type) + (f" +{role.coins}" if role.coins else "")
-            text = role_font.render(label, True, BLACK)
-            while text.get_width() > role_width - 6 and role_font_size > 7:
-                role_font_size -= 1
-                role_font = cached_font('Arial', role_font_size)
-                text = role_font.render(label, True, BLACK)
-            rect = text.get_rect()
-            rect.centerx = role_width // 2
-            rect.centery = role_height // 2
-            role_surface.blit(text, rect)
-            
-            self.screen.blit(role_surface, (role_x, y))
-            self.role_rects.append((role, pygame.Rect(role_x, y, role_width, role_height)))
-            role_x += role_width + MARGIN
+            rect = pygame.Rect(role_x, y, role_width, role_height)
+            gfx.shadow(self.screen, rect, 5, 2)
+            self.screen.blit(gfx.role_card(role.type, role_width, role_height, role.coins), rect)
+            self.role_rects.append((role, rect))
+            role_x += role_width + MARGIN // 2
 
         return y + role_height + MARGIN
 
@@ -342,32 +279,38 @@ class PlayerBoard:
         self.worker_radius = 0
         self.crop_size = 0
         self.plantation_rects = []   # [(plantation, rect)]
+        self.hints = []
         self.building_rects = {}     # {building: rect}
         self.placements = {}         # {building: [(column, row)]} kept stable between redraws
 
     def draw(self, player_board, highlight=False):
         self.plantation_rects = []
         self.building_rects = {}
-        pygame.draw.rect(self.screen, PLAYER_BOARD_COLOR, self.rect)
-        pygame.draw.rect(self.screen, BLACK, self.rect, 1)
+        self.hints = []
+        self.screen.blit(gfx.island_background(self.width, self.height), self.rect)
+        # sandy town square behind the buildings, parchment behind the goods
+        town = pygame.Rect(self.x + self.plantations_width + MARGIN // 2, self.y + MARGIN // 2,
+                           self.buildings_width - MARGIN // 2, self.height - MARGIN)
+        self.screen.blit(gfx.panel(town.width, town.height, (226, 206, 160), (196, 174, 128), 200), town)
+        goods = pygame.Rect(self.x + self.plantations_width + self.buildings_width + MARGIN // 2, self.y + MARGIN // 2,
+                            self.resources_width - MARGIN, self.height - MARGIN)
+        self.screen.blit(gfx.panel(goods.width, goods.height, gfx.PARCHMENT_TOP, gfx.PARCHMENT_BOTTOM, 225), goods)
         if highlight:
             pygame.draw.rect(self.screen, HIGHLIGHT, self.rect, 4)
-        
+
         player_text = self.name
         if player_board.governor:
-            player_text += "*"
+            player_text += " (governor)"
         if player_board.selected_role != None:
-            player_text += f" : {player_board.selected_role.type}"
-        font = cached_font('Arial', self.name_font_size)
-
-        text = font.render(f"{player_text}", True, WHITE)
+            player_text += f" - {player_board.selected_role.type.name.title()}"
         limit = self.plantations_width - MARGIN
         size = self.name_font_size
+        text = gfx.outlined_text(player_text, size)
         while text.get_width() > limit and size > 9:  # long names must not run into the buildings
             size -= 1
-            text = cached_font('Arial', size).render(f"{player_text}", True, WHITE)
+            text = gfx.outlined_text(player_text, size)
 
-        self.screen.blit(text, (self.x + MARGIN, self.y + MARGIN))
+        self.screen.blit(text, (self.x + MARGIN, self.y + MARGIN // 2))
         self.__draw_plantations(player_board.plantations)
         self.__draw_buildings(player_board.buildings)
         self.__draw_resources(player_board)
@@ -383,21 +326,16 @@ class PlayerBoard:
             x = self.x + MARGIN + i * (self.plantation_size + MARGIN)
             for j in range(3):
                 y = plantations_y + j * (self.plantation_size + min(plantations_offset, MARGIN))
-                surf = pygame.Surface((self.plantation_size, self.plantation_size))
+                rect = pygame.Rect(x, y, self.plantation_size, self.plantation_size)
                 if 4 * j + i < len(plantations):
-                    plantation  = plantations[4 * j + i]
-                    color = PLANTATIONS[plantation.type]
-                    surf.fill(color)
-                    if plantation.active:
-                        worker_center = (3 * (self.plantation_size // 4), 3 * (self.plantation_size // 4))
-                        pygame.draw.circle(surf, WORKER, worker_center, self.worker_radius)
-                    self.plantation_rects.append((plantation, pygame.Rect(x, y, self.plantation_size, self.plantation_size)))
+                    plantation = plantations[4 * j + i]
+                    gfx.shadow(self.screen, rect, 4, 2, 60)
+                    self.screen.blit(gfx.plantation_tile(plantation.type, self.plantation_size, bool(plantation.active)), rect)
+                    self.plantation_rects.append((plantation, rect))
+                    self.hints.append((rect, plantation_tooltip(plantation.type, "worked" if plantation.active else "idle")))
                 else:
-                    surf.fill(WHITE)
-                    surf.set_alpha(128)
-                    
-                self.screen.blit(surf, (x, y))
-    
+                    self.screen.blit(gfx.empty_plantation(self.plantation_size), rect)
+
     # the city has 4 columns x 3 rows of building spaces; a large building
     # (spaces_occupied == 2) takes two neighbouring spaces, normally one above the other
     GRID_COLUMNS, GRID_ROWS = 4, 3
@@ -454,12 +392,6 @@ class PlayerBoard:
         building_offset_x = (self.buildings_width - (4 * building_width) - (2 * MARGIN)) // 3
         building_offset_y = (self.height - 3 * building_height - 2 * MARGIN) // 2
         building_offset_y = min(building_offset_y, 3 * MARGIN)
-        text_margin_width = int(building_width * 0.03)
-        text_margin_height = int(building_height * 0.03)
-        building_name_font_size = building_height//4
-        building_name_font = cached_font('Arial', building_name_font_size)
-        building_value_font_size = building_height//3
-        building_value_font = cached_font('Arial', building_value_font_size, bold=True)
 
         def slot_rect(column, row):
             x = self.plantations_width + MARGIN + column * (building_width + building_offset_x)
@@ -469,10 +401,7 @@ class PlayerBoard:
         # empty spaces
         for column in range(self.GRID_COLUMNS):
             for row in range(self.GRID_ROWS):
-                surf = pygame.Surface(self.building_size)
-                surf.fill(WHITE)
-                surf.set_alpha(128)
-                self.screen.blit(surf, slot_rect(column, row))
+                self.screen.blit(gfx.empty_building_slot(building_width, building_height), slot_rect(column, row))
 
         for building, slots in self.__layout(buildings).items():
             workers = buildings[building]
@@ -480,85 +409,48 @@ class PlayerBoard:
             for slot in slots[1:]:
                 rect = rect.union(slot_rect(*slot))
             self.building_rects[building] = rect
-            large = len(slots) > 1
-            width, height = rect.size
-
-            if building.type == Building.BuildingType.SMALL_INDIGO_PLANT or building.type == Building.BuildingType.LARGE_INDIGO_PLANT:
-                color = INDIGO_PLANT_COLOR
-            elif building.type == Building.BuildingType.SMALL_SUGAR_MILL or building.type == Building.BuildingType.LARGE_SUGAR_MILL:
-                color = SUGAR_MILL_COLOR
-            elif building.type == Building.BuildingType.TOBACCO_STORAGE:
-                color = TOBACCO_STORAGE_COLOR
-            elif building.type == Building.BuildingType.COFFEE_ROASTER:
-                color = COFFEE_ROASTER_COLOR
-            elif large:
-                color = LARGE_BUILDING_COLOR
-            else:
-                color = CITY_BUILDING_COLOR
-            surf = pygame.Surface(rect.size)
-            surf.fill(color)
-            if large:
-                pygame.draw.rect(surf, BLACK, surf.get_rect(), 2)
-
-            worker_y = height - building_height // 4
-            for worker in range(building.max_workers):
-                worker_center_x = MARGIN + (building_width // 4) * (worker)
-                if worker < workers:
-                    pygame.draw.circle(surf, WORKER, (worker_center_x, worker_y), self.worker_radius)
-                else:  # empty worker slot
-                    pygame.draw.circle(surf, BLACK, (worker_center_x, worker_y), self.worker_radius, 1)
-
-            text_to_write = str(building.type).replace('_', ' ')
-            words = text_to_write.split(' ')
-            lines = [' '.join(words[:-1]), words[-1]] if len(words) > 1 else words
-            line_y = text_margin_height
-            for line in lines:
-                if not line:
-                    continue
-                text = building_name_font.render(line, True, BLACK)
-                if text.get_width() > width - 2 * text_margin_width:
-                    text = pygame.transform.scale(text, (width - 2 * text_margin_width, text.get_height()))
-                surf.blit(text, (text_margin_width, line_y))
-                line_y += text_margin_height + building_name_font_size
-            if large:
-                note = cached_font('Arial', max(8, building_name_font_size - 1), italic=True).render("2 spaces", True, BLACK)
-                surf.blit(note, (text_margin_width, line_y + text_margin_height))
-
-            points_text = building_value_font.render(str(building.points), True, BLACK)
-            surf.blit(points_text, (width - points_text.get_width() - text_margin_width, height - points_text.get_height() - text_margin_height))
-            self.screen.blit(surf, rect)
+            gfx.shadow(self.screen, rect, 5, 2, 60)
+            self.screen.blit(gfx.building_card(building.type, rect.width, rect.height, building.points,
+                                               workers=workers, max_workers=building.max_workers,
+                                               large=len(slots) > 1), rect)
 
     def __draw_resources(self, player_board):
-        self.crop_size = self.plantation_size * 2 // 3
-        resources_x = self.x + self.plantations_width + self.buildings_width + MARGIN
-        crop_font_size = 3 * self.crop_size // 4
-        crops_font = cached_font('Arial', crop_font_size)
-        stats_font_size = 3 * crop_font_size // 4
-        stats_font = cached_font('Arial', stats_font_size)
-        crops_text = stats_font.render("Crops:", True, BLACK)
-        self.screen.blit(crops_text, (resources_x, self.y + MARGIN))
+        self.crop_size = max(10, self.plantation_size * 2 // 3)
+        x0 = self.x + self.plantations_width + self.buildings_width + MARGIN
+        y = self.y + MARGIN
+        room = self.resources_width - 2 * MARGIN
+        crop = max(10, min(int(self.plantation_size * 0.95), (room - 4 * 3) // 5))
         for i, crop_type in enumerate(player_board.crops):
-            crop_surf = pygame.Surface((self.crop_size, self.crop_size))
-            color = CROPS[crop_type]
-            crop_surf.fill(color)
+            rect = pygame.Rect(x0 + i * (crop + 3), y, crop, crop)
             amount = player_board.crops[crop_type]
-            amount_text = crops_font.render(str(amount), True, BLACK)
-            text_margin_x = (self.crop_size - amount_text.get_width()) // 2
-            text_margin_y = (self.crop_size - amount_text.get_height()) // 2
-            crop_surf.blit(amount_text, (text_margin_x, text_margin_y))
-            self.screen.blit(crop_surf, (resources_x + i * (self.crop_size + MARGIN), self.y + MARGIN + stats_font_size + MARGIN))
-        
-        unemployed_workers_text = stats_font.render(f"Unemployed workers: {player_board.unemployed_workers()}", True, BLACK)
-        coins_text = stats_font.render(f"Coins: {player_board.money}", True, BLACK)
-        export_points_text = stats_font.render(f"Export points: {player_board.export_points}", True, BLACK)
-        total_points_text = stats_font.render(f"Total points: {player_board.score()}", True, BLACK)
-        
-        #print remaining stats:
-        self.screen.blit(unemployed_workers_text, (resources_x, self.y + 3 * MARGIN + stats_font_size + self.crop_size))
-        self.screen.blit(coins_text, (resources_x, self.y + 4 * MARGIN + self.crop_size + stats_font_size + stats_font.get_height()))
-        self.screen.blit(export_points_text, (resources_x, self.y + 5 * MARGIN + self.crop_size + stats_font_size + 2 * stats_font.get_height()))
-        self.screen.blit(total_points_text, (resources_x, self.y + 6 * MARGIN + self.crop_size + stats_font_size + 3 * stats_font.get_height()))
-    
+            sprite = gfx.barrel(crop_type, crop)
+            if amount == 0:
+                sprite = sprite.copy()
+                sprite.set_alpha(70)
+            self.screen.blit(sprite, rect)
+            label = gfx.outlined_text(str(amount), max(9, crop * 2 // 3))
+            self.screen.blit(label, label.get_rect(center=rect.center))
+            self.hints.append((rect, crop_tooltip(crop_type, f"{self.name} has {amount}; after the Captain phase only 1 "
+                                                             "good is kept (more with warehouses)")))
+        y += crop + MARGIN
+
+        size = max(10, min(18, (self.height - crop - 3 * MARGIN) // 6))
+        icon = size + 4
+        rows = [
+            (gfx.colonist(icon), f"In San Juan: {player_board.unemployed_workers()}"),
+            (gfx.coin(icon, "$"), f"Doubloons: {player_board.money}"),
+            (gfx.vp_chip(icon), f"Shipped VP: {player_board.export_points}"),
+            (gfx.vp_chip(icon, "*"), f"Total VP: {player_board.score()}"),
+        ]
+        step = max(icon + 2, (self.y + self.height - MARGIN - y) // len(rows))
+        for sprite, text in rows:
+            self.screen.blit(sprite, (x0, y))
+            label = gfx.font(size, True).render(text, True, gfx.INK)
+            if label.get_width() > room - icon - 4:
+                label = pygame.transform.smoothscale(label, (max(10, room - icon - 4), label.get_height()))
+            self.screen.blit(label, (x0 + icon + 4, y + (icon - label.get_height()) // 2))
+            y += step
+
 def window_size():
     """90% x 85% of the desktop (not of the current window)."""
     try:
@@ -642,6 +534,50 @@ def role_tooltip(role):
     return name, details, f"{action} Privilege: {privilege}"
 
 
+PRODUCTION_BUILDINGS = {
+    "CORN": None, "INDIGO": "a Small or Large Indigo Plant", "SUGAR": "a Small or Large Sugar Mill",
+    "TOBACCO": "a Tobacco Storage", "COFFEE": "a Coffee Roaster",
+}
+
+
+def plantation_tooltip(ptype, where):
+    """where: 'choose', 'supply:<n>', 'worked' or 'idle'."""
+    name = str(ptype).title()
+    if ptype == Plantation.PlantationType.QUARRY:
+        title = "Quarry"
+        text = ("A manned quarry lowers the cost of every building you buy by 1 doubloon, "
+                "up to the building's quarry limit (1 to 4). Only the Settler, or a Construction Hut, can take one.")
+    else:
+        title = f"{name} plantation"
+        building = PRODUCTION_BUILDINGS[str(ptype)]
+        if building is None:
+            text = "When the Craftsman is chosen, each manned corn plantation produces 1 corn: no building needed."
+        else:
+            text = (f"When the Craftsman is chosen, each manned {name.lower()} plantation produces 1 {name.lower()}, "
+                    f"as long as you have enough colonists on {building}.")
+    if where == "choose":
+        details = "Face up: take it with the Settler role"
+    elif where.startswith("supply:"):
+        count = where.split(":")[1]
+        details = (f"{count} left in the quarry supply" if ptype == Plantation.PlantationType.QUARRY
+                   else f"{count} left in the face-down supply")
+    elif where == "worked":
+        details = ("A colonist works it: your buildings cost 1 less" if ptype == Plantation.PlantationType.QUARRY
+                   else "A colonist works it, so it produces")
+    else:
+        details = "Idle: no colonist on it, so it does nothing. Place one with the Mayor"
+    return title, details, text
+
+
+def crop_tooltip(crop, details):
+    name = str(crop).title()
+    price = int(crop)
+    text = (f"Sells for {price} doubloon{'s' if price != 1 else ''} at the trading house "
+            "(+1 with the Trader privilege, more with markets). "
+            "Each barrel loaded onto a cargo ship scores 1 VP.")
+    return name, details, text
+
+
 class GameScreen:
     def __init__(self, player_names):
         pygame.init()
@@ -679,7 +615,7 @@ class GameScreen:
 
         half = self.boards_width // 2
         self.city = CityBoard(self.screen, half, 0, self.boards_width - half, self.board_height)
-        self.city_scale = 1.0
+        self.city_scale = 2.0  # San Juan may draw its tiles bigger than the player boards
 
     def close(self):
         pygame.quit()
@@ -697,16 +633,16 @@ class GameScreen:
 
         # shrink the city drawing until it fits above the prompt panel
         self.screen.set_clip(pygame.Rect(0, 0, self.boards_width, self.board_height))
-        for _ in range(16):
+        for _ in range(40):
             scale = self.city_scale
             self.city.draw(board.city, max(8, int(plantation_size * scale)),
                            (max(30, int(building_size[0] * scale)), max(15, int(building_size[1] * scale))),
                            max(8, int(crop_size * scale)))
-            if self.city.bottom <= self.board_height:
+            if self.city.bottom <= self.board_height and self.city.right <= self.city.x + self.city.width:
                 break
-            if scale < 0.75 and not self.city.compact:
+            if scale < 1.0 and not self.city.compact:  # rather drop headings than shrink the tiles
                 self.city.compact = True
-                self.city_scale = 1.0
+                self.city_scale = 2.0
             elif scale > 0.35:
                 self.city_scale *= 0.92
             else:
@@ -731,10 +667,14 @@ class GameScreen:
         for role, rect in self.city.role_rects:
             if rect.collidepoint(position):
                 return role_tooltip(role)
+        for view in list(self.player_boards.values()) + [self.city]:
+            for rect, info in getattr(view, "hints", []):
+                if rect.collidepoint(position):
+                    return info
         return None
 
     def draw_tooltip(self):
-        """Explain the building or role under the mouse cursor."""
+        """Explain the building, role, plantation or good under the mouse cursor."""
         if not pygame.mouse.get_focused():
             return
         position = pygame.mouse.get_pos()

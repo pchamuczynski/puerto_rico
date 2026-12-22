@@ -2,6 +2,8 @@
 human (and their names), each computer player's difficulty and the seating."""
 import pygame
 
+import graphics as gfx
+
 from display import (window_size, BLACK, WHITE, HIGHLIGHT, HOVER, PANEL_COLOR,
                      BUTTON_COLOR, CITY_BOARD_COLOR, PLAYER_BOARD_COLOR)
 
@@ -72,7 +74,7 @@ class SetupScreen:
         self.clickables = []
         self.mouse = pygame.mouse.get_pos()
         self.hint = None
-        self.screen.fill(CITY_BOARD_COLOR)
+        self.screen.blit(gfx.sea_background(self.width, self.height), (0, 0))
 
         center = self.width // 2
         bots = any(not settings["seats"][i]["human"] for i in range(settings["count"]))
@@ -110,7 +112,7 @@ class SetupScreen:
         for index in range(settings["count"]):
             seat = settings["seats"][index]
             row = pygame.Rect(left - 10, y - 6, panel.width - 40, 52)
-            pygame.draw.rect(self.screen, PLAYER_BOARD_COLOR, row, border_radius=8)
+            self.screen.blit(gfx.gradient(row.width, row.height, gfx.ISLAND_TOP, gfx.ISLAND_BOTTOM, 8, 12, index), row)
             self.text(str(index + 1), left + 10, y + 8, 22, WHITE, True)
             x = left + 90
             x = self.button("Human", x, y, ("human", index, True), seat["human"], width=90).right + 8
