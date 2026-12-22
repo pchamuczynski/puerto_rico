@@ -89,6 +89,7 @@ v2's role preferences were dropped: the World Champion already searches over rol
 | v9 recheck | v9 on new seeds (40000+) | 53.1% +-2.4 | +0.45 |
 | v15 | v3 made phase-aware (opening / middle / final) | 59.6% +-2.3 | +0.96 |
 | v15 vs v3 | head to head (not against v1) | 55.1% +-2.3 (z +2.2) | +0.55 |
+| v15 recheck | v15 on new seeds (50000+) | 61.2% +-2.3 (pooled 800 games: 60.4% +-1.6, z +6.3) | +0.83 |
 
 Only the combination of v3's parts helps, and it was too timid: at double strength (v8) it clearly beats v1.
 The v8 recheck on fresh seeds gave only 52.1%: pooled over 800 games v8 is about 55.9% +-1.7, so the first
