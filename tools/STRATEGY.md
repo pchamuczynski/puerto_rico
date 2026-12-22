@@ -232,3 +232,12 @@ rules are in v27).
 
 | batch | games | v16 | v25 | v27 | v28 | note |
 |---|---|---|---|---|---|---|
+| 30 | 50 | 31.7% | 20.0% | 17.7% | 30.7% | v16 wins the batch; over all games v25 +1.9 (200 g.), v27 +0.0 (100 g.) vs v16 |
+
+After batch 30 every challenger is within noise of v16: the refinements after the seat-aware opening are worth a
+few percent at most, too little for 50-game four-way batches. The rest of the series (batches 31-40, 500 games)
+is a confirmation run, two seats each: v29 (= v28 without the ignored late Tobacco Storage rule; every remaining
+rule has shown in play at World Champion level) against v16.
+
+| batch | games | v29 win share | v29 VP margin | pooled | note |
+|---|---|---|---|---|---|
