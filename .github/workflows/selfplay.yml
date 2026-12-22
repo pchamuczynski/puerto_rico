@@ -138,11 +138,13 @@ jobs:
         run: |
           cat results/*.jsonl > all-games.jsonl
           python3 tools/analyze.py all-games.jsonl > summary.md
-          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/phases.py all-games.jsonl > phases.md
+          cat summary.md phases.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: selfplay-results
           path: |
             all-games.jsonl
             summary.md
+            phases.md
           retention-days: 30
