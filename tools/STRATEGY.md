@@ -22,6 +22,7 @@ version against v1.
 | 1 | 50 | v1 x4 | baseline self-play; winners avg 38.7 VP; 41/50 games end when colonists run out | v1 |
 | 2 | 50 | v2 x2 vs v1 x2 | v2 win share 43% +-7 (not clear); v2 avoided Hacienda, took Builder more, no more large buildings; dropped | v1 |
 | 3 | 50 | v3 x2 vs v1 x2 | v3 win share 58% +-7 (z +1.2), +1.1 VP; more large buildings (0.43 vs 0.25) and quarries (0.19 vs 0.05); continues | v1 |
+| 4 | 50 | v3 x2 vs v1 x2 | v3 55% +-7; pooled with batch 3: 56.5% +-4.8 (z +1.4), +1.0 +-0.5 VP; continues | v1 |
 
 ## Current top 5 heuristics (v3, being tested in batches 3-4)
 
@@ -31,4 +32,5 @@ version against v1.
 4. **Open with a Small Market**: markets fund the large building.
 5. **Skip Hacienda, Construction Hut and Large Warehouse.**
 
+Local level-4 pre-checks: v4 (v3 with many more quarries) 48.5% +-3.1 vs v3, dropped.
 v2's role preferences were dropped: the World Champion already searches over roles, and the biases did not help it.

@@ -1,0 +1,26 @@
+{
+  "name": "v4",
+  "comment": "v3 plus a much stronger push for quarries (v3 bots still took only 0.19 per game). Rejected by the local level-4 check: 48.5% +-3.1 vs v3, more quarries (1.34 vs 0.29) but no gain.",
+  "heuristics": [
+    "1. Plan for a large building (Guild Hall, Fortress): owning one triples the win rate.",
+    "2. Take quarries early and often: they make the large building affordable (up to 4 off).",
+    "3. Keep money for the large building: value doubloons higher.",
+    "4. Open with a Small Market; markets fund the large building.",
+    "5. Skip Hacienda, Construction Hut and Large Warehouse."
+  ],
+  "large_building_weight": 1.4,
+  "quarry_weight": 2.0,
+  "money_weight": 1.15,
+  "building_bias": {
+    "GUILD_HALL": 1.5,
+    "FORTRESS": 1.0,
+    "SMALL_MARKET": 1.0,
+    "LARGE_MARKET": 0.5,
+    "HACIENDA": -0.7,
+    "CONSTRUCTION_HUT": -0.5,
+    "LARGE_WAREHOUSE": -0.5
+  },
+  "plantation_bias": {
+    "QUARRY": 1.0
+  }
+}
