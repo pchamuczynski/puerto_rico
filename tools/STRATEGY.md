@@ -29,6 +29,15 @@ version against v1.
 | 8 | 50 | v8 x2 vs v1 x2 | v8 56.0% +-7.1; pooled 150 games: 54.7% +-4.0 (z +1.2), +0.54 +-0.39 VP; unclear after 3 batches, dropped (same edge as v3: about +5%, not enough to prove) | v1 |
 | 9 | 50 | v9 x2 vs v1 x2 | v9 46.7% +-7.1 (z -0.5), +0.06 VP; continues | v1 |
 | 10 | 50 | v9 x2 vs v1 x2 | v9 49.0% +-6.8; pooled 100 games: 47.8% +-4.9 (z -0.4), +0.16 +-0.44 VP; continues | v1 |
+| 11 | 50 | v9 x2 vs v1 x2 | v9 67.0% +-6.3; pooled 150 games: 54.2% +-3.9 (z +1.1), +0.39 +-0.34 VP; unclear after 3 batches, dropped | v1 |
+
+## Plan change after batch 11
+
+v3, v8 and v9 each reached 54-55% over 150 games against v1 (together 54.6% +-2.4 over 450 games, z +1.9):
+the large-building family has a real but small edge, about +5 points. Level-4 screening did not predict
+World Champion results, and a new candidate would need about 400 games to show an edge this small, so
+the remaining 450 games (batches 12-20) are the final confirmation: v3 (best World Champion record,
+55.0% and +0.94 VP) against v1.
 
 ## Current top 5 heuristics (v3, being tested in batches 3-4)
 
