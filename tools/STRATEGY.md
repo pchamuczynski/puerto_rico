@@ -35,6 +35,9 @@ version against v1.
 | 14 | 50 | v3 x2 vs v1 x2 (confirmation) | v3 64.7% +-6.2, +1.39 VP; v3 pooled 300 games: 54.9% +-2.7 (z +1.8), +0.91 +-0.28 VP (z +3.3) | v1 |
 | 15 | 50 | v3 x2 vs v1 x2 (confirmation) | v3 52.7% +-6.8, -0.26 VP; v3 pooled 350 games: 54.6% +-2.5 (z +1.8), +0.74 +-0.26 VP (z +2.8) | v1 |
 
+After batch 15 (user's decision): the remaining 250 games (batches 16-20) confirm v15, the phase-aware version of v3, against v1. The v3 run of batch 16 was cancelled before any game finished.
+
+
 ## Plan change after batch 11
 
 v3, v8 and v9 each reached 54-55% over 150 games against v1 (together 54.6% +-2.4 over 450 games, z +1.9):
