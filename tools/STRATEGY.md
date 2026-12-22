@@ -217,3 +217,10 @@ v26 = v25 + v21's role rules (the full plan: seat openings, building plan per ph
 
 | batch | games | v16 | v21 | v25 | v26 | note |
 |---|---|---|---|---|---|---|
+| 28 | 50 | 24.0% | 27.0% | 30.0% | 19.0% | v25 +6.0 vs v16 (100 g., z +0.9, +1.1 VP); v21 +3.0 (250 g.); v26 dropped (-1.8 VP) |
+
+Role rules in every phase on top of the building plan lost VP twice (v24, v26), alone they help a little (v21).
+v27 = v25 + role rules in the final rounds only (search_role_weight {"final": 1.5}).
+
+| batch | games | v16 | v21 | v25 | v27 | note |
+|---|---|---|---|---|---|---|
