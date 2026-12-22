@@ -1,11 +1,11 @@
 {
-  "batch": 24,
+  "batch": 25,
   "games": 50,
-  "first_seed": 2150,
+  "first_seed": 2200,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v15.json,tools/heuristics/v16.json,tools/heuristics/v20.json,tools/heuristics/v21.json",
+  "heuristics": "tools/heuristics/v15.json,tools/heuristics/v16.json,tools/heuristics/v21.json,tools/heuristics/v22.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
   "reference": "v15",
-  "note": "series 2 batch 24: v19 replaced by v21 (v20 with doubled role preferences, ignored rules removed)"
+  "note": "series 2 batch 25: v20 replaced by v22 (v21 with search_role_weight 3)"
 }

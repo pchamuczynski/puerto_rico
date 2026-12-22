@@ -185,3 +185,11 @@ to show in 50 games. v21 = v20 with role preferences doubled and the ignored rul
 
 | batch | games | v15 | v16 | v20 | v21 | note |
 |---|---|---|---|---|---|---|
+| 24 | 50 | 16.0% | 24.7% | 17.7% | 41.7% | v21 +25.7 vs v15 (z +2.7, +3.4 VP) in its first batch; v16 29.6% over 200 games (z +1.6) |
+
+With the doubled role preferences v21's final-round role rules show at World Champion level (Builder, Captain,
+Craftsman, Prospector z >= 2.1). The indigo seats of v16/v20/v21 now take both Small Markets (there are only 2),
+so corn seats rarely get one any more. v20 (22.8% over 100 games) dropped for v22 = v21 with search_role_weight 3.
+
+| batch | games | v15 | v16 | v21 | v22 | note |
+|---|---|---|---|---|---|---|
