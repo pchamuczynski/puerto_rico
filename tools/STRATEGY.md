@@ -28,6 +28,7 @@ version against v1.
 | 7 | 50 | v8 x2 vs v1 x2 | v8 62.0% +-6.6 (z +1.8), +1.07 VP; pooled 100 games: 54.0% +-4.8 (z +0.8), +0.53 +-0.46 VP; continues | v1 |
 | 8 | 50 | v8 x2 vs v1 x2 | v8 56.0% +-7.1; pooled 150 games: 54.7% +-4.0 (z +1.2), +0.54 +-0.39 VP; unclear after 3 batches, dropped (same edge as v3: about +5%, not enough to prove) | v1 |
 | 9 | 50 | v9 x2 vs v1 x2 | v9 46.7% +-7.1 (z -0.5), +0.06 VP; continues | v1 |
+| 10 | 50 | v9 x2 vs v1 x2 | v9 49.0% +-6.8; pooled 100 games: 47.8% +-4.9 (z -0.4), +0.16 +-0.44 VP; continues | v1 |
 
 ## Current top 5 heuristics (v3, being tested in batches 3-4)
 

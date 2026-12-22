@@ -1,10 +1,10 @@
 {
-  "batch": 10,
+  "batch": 11,
   "games": 50,
-  "first_seed": 450,
+  "first_seed": 500,
   "levels": "6,6,6,6",
   "heuristics": "tools/heuristics/v9.json,tools/heuristics/v1.json,tools/heuristics/v9.json,tools/heuristics/v1.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
-  "note": "batch 10: v9 (candidate, 2nd batch) vs v1 (best so far)"
+  "note": "batch 11: v9 (candidate, 3rd batch) vs v1 (best so far)"
 }
