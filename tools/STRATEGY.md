@@ -86,6 +86,8 @@ v2's role preferences were dropped: the World Champion already searches over rol
 | v13 | v8 + money x1.45 | 48.7% +-2.4 | -0.05 |
 | v14 | v8 without the quarry boost | 52.2% +-2.4 | +0.30 |
 | v9 recheck | v9 on new seeds (40000+) | 53.1% +-2.4 | +0.45 |
+| v15 | v3 made phase-aware (opening / middle / final) | 59.6% +-2.3 | +0.96 |
+| v15 vs v3 | head to head (not against v1) | 55.1% +-2.3 (z +2.2) | +0.55 |
 
 Only the combination of v3's parts helps, and it was too timid: at double strength (v8) it clearly beats v1.
 The v8 recheck on fresh seeds gave only 52.1%: pooled over 800 games v8 is about 55.9% +-1.7, so the first
