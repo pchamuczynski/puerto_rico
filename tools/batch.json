@@ -1,10 +1,10 @@
 {
-  "batch": 13,
+  "batch": 14,
   "games": 50,
-  "first_seed": 600,
+  "first_seed": 650,
   "levels": "6,6,6,6",
   "heuristics": "tools/heuristics/v3.json,tools/heuristics/v1.json,tools/heuristics/v3.json,tools/heuristics/v1.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
-  "note": "batch 13: final confirmation (batches 12-20), v3 vs v1"
+  "note": "batch 14: final confirmation (batches 12-20), v3 vs v1"
 }
