@@ -30,6 +30,7 @@ version against v1.
 | 9 | 50 | v9 x2 vs v1 x2 | v9 46.7% +-7.1 (z -0.5), +0.06 VP; continues | v1 |
 | 10 | 50 | v9 x2 vs v1 x2 | v9 49.0% +-6.8; pooled 100 games: 47.8% +-4.9 (z -0.4), +0.16 +-0.44 VP; continues | v1 |
 | 11 | 50 | v9 x2 vs v1 x2 | v9 67.0% +-6.3; pooled 150 games: 54.2% +-3.9 (z +1.1), +0.39 +-0.34 VP; unclear after 3 batches, dropped | v1 |
+| 12 | 50 | v3 x2 vs v1 x2 (confirmation) | v3 51.0% +-6.8, -0.04 VP; v3 pooled 200 games: 54.0% +-3.4 (z +1.2), +0.70 +-0.36 VP | v1 |
 
 ## Plan change after batch 11
 
