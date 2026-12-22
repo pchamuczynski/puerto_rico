@@ -24,6 +24,7 @@ version against v1.
 | 3 | 50 | v3 x2 vs v1 x2 | v3 win share 58% +-7 (z +1.2), +1.1 VP; more large buildings (0.43 vs 0.25) and quarries (0.19 vs 0.05); continues | v1 |
 | 4 | 50 | v3 x2 vs v1 x2 | v3 55% +-7; pooled with batch 3: 56.5% +-4.8 (z +1.4), +1.0 +-0.5 VP; continues | v1 |
 | 5 | 50 | v3 x2 vs v1 x2 | v3 52% +-7; pooled 150 games: 55.0% +-3.9 (z +1.3), +0.94 +-0.43 VP (z +2.2); not accepted by the win-share rule | v1 |
+| 6 | 50 | v8 x2 vs v1 x2 | v8 46.0% +-6.8 (z -0.6), -0.02 +-0.66 VP; v8 was the best at level 4 (59.6%), but not yet at World Champion strength; continues | v1 |
 
 ## Current top 5 heuristics (v3, being tested in batches 3-4)
 
