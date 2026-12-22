@@ -1,0 +1,7 @@
+{
+  "name": "v3a",
+  "comment": "Ablation of v3: only its weights (large buildings 1.4, quarries 1.5, money 1.15), no building preferences.",
+  "large_building_weight": 1.4,
+  "quarry_weight": 1.5,
+  "money_weight": 1.15
+}

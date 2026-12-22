@@ -1,0 +1,13 @@
+{
+  "name": "v3b",
+  "comment": "Ablation of v3: only its building preferences, no weights.",
+  "building_bias": {
+    "GUILD_HALL": 1.5,
+    "FORTRESS": 1.0,
+    "SMALL_MARKET": 1.0,
+    "LARGE_MARKET": 0.5,
+    "HACIENDA": -0.7,
+    "CONSTRUCTION_HUT": -0.5,
+    "LARGE_WAREHOUSE": -0.5
+  }
+}

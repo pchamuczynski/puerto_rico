@@ -1,0 +1,33 @@
+{
+  "name": "v6",
+  "comment": "v3 plus a coffee/tobacco money engine. In batches 1-4 (800 player-games) players who sold coffee or tobacco by round 10 got a large building 52% of the time (others 20%) and won 41% (others 19%); opening with a Large Indigo Plant won 21% (others 29%). v5 (just valuing large buildings more) did not help. Rejected by the local level-4 check: 40.2% +-4.5 vs v3 after 107 games (z -2.2).",
+  "heuristics": [
+    "1. Build a coffee or tobacco engine early: Coffee Roaster by round 9 or Tobacco Storage by round 8, with matching plantations.",
+    "2. Sell coffee and tobacco with the Trader in the mid game: that money buys the large building.",
+    "3. Turn the money into a large building (Guild Hall, Fortress); quarries help, but only a few.",
+    "4. Open with a Small Market, not a Large Indigo Plant.",
+    "5. Skip Hacienda, Construction Hut, Hospice and the warehouses."
+  ],
+  "large_building_weight": 1.4,
+  "quarry_weight": 1.5,
+  "money_weight": 1.15,
+  "building_bias": {
+    "GUILD_HALL": 1.5,
+    "FORTRESS": 1.0,
+    "SMALL_MARKET": 1.0,
+    "LARGE_MARKET": 0.5,
+    "HACIENDA": -0.7,
+    "CONSTRUCTION_HUT": -0.5,
+    "LARGE_WAREHOUSE": -0.5,
+    "COFFEE_ROASTER": 1.0,
+    "TOBACCO_STORAGE": 1.0,
+    "LARGE_INDIGO_PLANT": -1.0,
+    "HOSPICE": -0.4,
+    "SMALL_WAREHOUSE": -0.4
+  },
+  "trading_weight": 1.2,
+  "plantation_bias": {
+    "COFFEE": 0.5,
+    "TOBACCO": 0.5
+  }
+}

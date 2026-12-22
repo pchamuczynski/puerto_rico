@@ -1,6 +1,6 @@
 {
   "name": "v5",
-  "comment": "v3 with a harder push for large buildings (v4's extra quarries did not help: 48.5% vs v3 at level 4).",
+  "comment": "v3 with a harder push for large buildings (v4's extra quarries did not help: 48.5% vs v3 at level 4). Rejected by the local level-4 check: 46.5% +-3.1 vs v3 (large buildings 0.21 vs 0.17).",
   "heuristics": [
     "1. Make a large building the mid-game goal (Guild Hall, Fortress, Residence, Customs House): one triples the win rate, two win most games.",
     "2. Take quarries: a large building costs 10, quarries cut that by up to 4.",
