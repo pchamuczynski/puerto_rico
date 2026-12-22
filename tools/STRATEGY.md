@@ -50,5 +50,11 @@ v2's role preferences were dropped: the World Champion already searches over rol
 | v10 | v3 + shipping x0.85 | 54.3% +-2.4 | +0.45 |
 | v11 | v8 + trading x1.15, shipping x0.9 | 52.8% +-2.4 | +0.23 |
 | v12 | v3 x2.5 | 52.5% +-2.4 | +0.49 |
+| v8 recheck | v8 on new seeds (40000+) | 52.1% +-2.4 | +0.32 |
+| v13 | v8 + money x1.45 | 48.7% +-2.4 | -0.05 |
+| v14 | v8 without the quarry boost | 52.2% +-2.4 | +0.30 |
 
 Only the combination of v3's parts helps, and it was too timid: at double strength (v8) it clearly beats v1.
+The v8 recheck on fresh seeds gave only 52.1%: pooled over 800 games v8 is about 55.9% +-1.7, so the first
+59.6% was partly luck. No small tweak of v8 (v11, v13, v14) beats it. Level-4 edges of a few percent have not
+carried over to World Champion strength so far (v3: 55% over 150 games, v8: 46% in batch 6).
