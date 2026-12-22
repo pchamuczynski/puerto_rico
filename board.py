@@ -216,6 +216,9 @@ class City:
         
         return result
 
+    def serialize_and_scale(self):
+        pass
+    
     def __init_roles(self, number_of_players):
         roles = [
             Role(Role.RoleType.CAPTAIN), 
@@ -244,24 +247,24 @@ class City:
     def __init_buildings(self):
         return {
             Building(Building.BuildingType.SMALL_INDIGO_PLANT, cost=1, spaces_occupied=1, max_discount=1, max_workers=1, points=1): 4,
+            Building(Building.BuildingType.SMALL_SUGAR_MILL, cost=2, spaces_occupied=1, max_discount=1, max_workers=1, points=1): 2,
             Building(Building.BuildingType.SMALL_MARKET, cost=1, spaces_occupied=1, max_discount=1, max_workers=1, points=1): 2,
             Building(Building.BuildingType.HACIENDA, cost=2, spaces_occupied=1, max_discount=1, max_workers=1, points=1): 2,
             Building(Building.BuildingType.CONSTRUCTION_HUT, cost=2, spaces_occupied=1, max_discount=1, max_workers=1, points=1): 2,
-            Building(Building.BuildingType.SMALL_SUGAR_MILL, cost=2, spaces_occupied=1, max_discount=1, max_workers=1, points=1): 2,
             Building(Building.BuildingType.SMALL_WAREHOUSE, cost=3, spaces_occupied=1, max_discount=1, max_workers=1, points=1): 2,
 
             Building(Building.BuildingType.LARGE_INDIGO_PLANT, cost=3, spaces_occupied=1, max_discount=2, max_workers=3, points=2): 2,
+            Building(Building.BuildingType.LARGE_SUGAR_MILL, cost=4, spaces_occupied=1, max_discount=2, max_workers=3, points=2): 2,
             Building(Building.BuildingType.HOSPICE, cost=4, spaces_occupied=1, max_discount=2, max_workers=1, points=2): 2,
             Building(Building.BuildingType.OFFICE, cost=5, spaces_occupied=1, max_discount=2, max_workers=1, points=2): 2,
             Building(Building.BuildingType.LARGE_MARKET, cost=5, spaces_occupied=1, max_discount=2, max_workers=1, points=2): 2,
             Building(Building.BuildingType.LARGE_WAREHOUSE, cost=6, spaces_occupied=1, max_discount=2, max_workers=1, points=2): 2,
-            Building(Building.BuildingType.LARGE_SUGAR_MILL, cost=4, spaces_occupied=1, max_discount=2, max_workers=3, points=2): 2,
             
             Building(Building.BuildingType.TOBACCO_STORAGE, cost=5, spaces_occupied=1, max_discount=3, max_workers=3, points=3): 3,
+            Building(Building.BuildingType.COFFEE_ROASTER, cost=6, spaces_occupied=1, max_discount=3, max_workers=2, points=3): 3,
             Building(Building.BuildingType.FACTORY, cost=7, spaces_occupied=1, max_discount=3, max_workers=1, points=3): 2,
             Building(Building.BuildingType.UNIVERSITY, cost=8, spaces_occupied=1, max_discount=3, max_workers=1, points=3): 2,
             Building(Building.BuildingType.HARBOR, cost=8, spaces_occupied=1, max_discount=3, max_workers=1, points=3): 2,
-            Building(Building.BuildingType.COFFEE_ROASTER, cost=6, spaces_occupied=1, max_discount=3, max_workers=2, points=3): 3,
             Building(Building.BuildingType.WHARF, cost=9, spaces_occupied=1, max_discount=3, max_workers=1, points=3): 2,
             
             Building(Building.BuildingType.GUILD_HALL, cost=10, spaces_occupied=2, max_discount=4, max_workers=1, points=4): 1,
@@ -328,6 +331,7 @@ class PlayerBoard:
         self.small_production_buildings = [Building.BuildingType.SMALL_INDIGO_PLANT, Building.BuildingType.SMALL_SUGAR_MILL]
         self.large_production_buildings = [Building.BuildingType.LARGE_INDIGO_PLANT, Building.BuildingType.LARGE_SUGAR_MILL, Building.BuildingType.TOBACCO_STORAGE, Building.BuildingType.COFFEE_ROASTER]
         self.selected_role = None
+        self.governor = False
         
     def __str__(self) -> str:
         result = ""
@@ -407,6 +411,8 @@ class PlayerBoard:
         score = 0
         for building in self.buildings:
             score += building.points
+            if self.buildings[building] == 0:
+                continue  # a large building only gives its bonus when it has a colonist
             if building.type == Building.BuildingType.GUILD_HALL:
                 score += sum(1 for building in self.buildings if building.type in self.small_production_buildings)
                 score += sum(2 for building in self.buildings if building.type in self.large_production_buildings)
@@ -420,7 +426,7 @@ class PlayerBoard:
                 elif self.occupied_plantation_spaces() == 12:
                     score += 7
             if building.type == Building.BuildingType.FORTRESS:
-                score += int(self.employed_workers() / 3)
+                score += int(self.workers / 3)  # every colonist on the board counts
             if building.type == Building.BuildingType.CUSTOMS_HOUSE:
                 score += int(self.export_points / 4)
             if building.type == Building.BuildingType.CITY_HALL:

@@ -18,35 +18,35 @@ class RandomPlayer(AbstractPlayer):
         
     def select_role(self, roles):
         selected = roles[random.randint(0, len(roles) - 1)]
-        print("AI selected " + str(selected) + ".")
+        # print("AI selected " + str(selected) + ".")
         return selected
     
     def play_captain(self, board, bonus):
-        print("AI playing captain")
+        # print("AI playing captain")
         pass
     
     def select_building(self, buildings):
         if len(buildings) == 0:
             return None
         selected = random.choice(list(buildings.keys()))
-        print("\tAI builds " + str(selected.type) + ".")
+        # print("\tAI builds " + str(selected.type) + ".")
         return selected
     
     def select_plantation(self, plantations):
         if len(plantations) == 0:
             return None
         selected = random.choice(plantations)
-        print("\tAI plants " + str(selected) + ".")
+        # print("\tAI plants " + str(selected) + ".")
         return selected
     
     def get_additional_plantation(self):
         choice = random.choice([True, False])
-        print("\tAI takes additional plantation: " + str(choice))
+        # print("\tAI takes additional plantation: " + str(choice))
         return choice
     
     def activate_plantation(self, plantation):
         choice = random.choice([True, False])
-        print("\tAI activates " + str(plantation) + ": " + str(choice))
+        # print("\tAI activates " + str(plantation) + ": " + str(choice))
         return choice
     
     def assign_workers(self, plantations, buildings, workers):
@@ -78,7 +78,7 @@ class RandomPlayer(AbstractPlayer):
         
     def select_bonus_crop(self, bonus):
         choice = random.choice(bonus)
-        print("\tAI selects " + str(choice) + " as bonus crop.")
+        # print("\tAI selects " + str(choice) + " as bonus crop.")
         return choice
     
     def select_crop_to_sale(self, crop_prices):
@@ -86,30 +86,30 @@ class RandomPlayer(AbstractPlayer):
         if len(crop_prices) == 0:
             return None
         choice = max(crop_prices, key=lambda crop: crop_prices[crop])
-        print(f"\tAI sells {choice} for {crop_prices[choice]} doublons.")
+        # print(f"\tAI sells {choice} for {crop_prices[choice]} doublons.")
         return choice
         
     def select_shipment(self, crops):
         if len(crops) == 0:
             return None
         choice = random.choice(crops)
-        print(f"\tAI sends {choice[0]} to Europe on the ship {choice[1]}.")
+        # print(f"\tAI sends {choice[0]} to Europe on the ship {choice[1]}.")
         return choice
     
     def select_crop_to_keep_in_warehouse(self, crops):
         if len(crops) == 0:
             return None
-        print(f"\tAI selects from {crops} to keep in the warehouse.")
+        # print(f"\tAI selects from {crops} to keep in the warehouse.")
         choice = random.choice(list(crops))
-        print(f"\tAI keeps {choice} in the warehouse.")
+        # print(f"\tAI keeps {choice} in the warehouse.")
         return choice
 
     def select_crop_to_keep_on_the_beach(self, crops):
         if len(crops) == 0:
             return None
-        print(f"\tAI selects from {crops} to keep on the beach.")
+        # print(f"\tAI selects from {crops} to keep on the beach.")
         choice = random.choice(list(crops))
-        print(f"\tAI keeps {choice} on the beach.")
+        # print(f"\tAI keeps {choice} on the beach.")
         return choice
 
   
@@ -188,7 +188,7 @@ class HumanPlayer(AbstractPlayer):
             if int(index) <= len(plantations_with_workers):
                 populated_tokens[int(index)].active = False
             else:
-                buildings[populated_tokens[index]] -= 1
+                buildings[populated_tokens[int(index)]] -= 1
 
         workers_to_distribute = workers - sum(plantation.active for plantation in plantations) - sum(buildings[building] for building in buildings)
         print(f"{workers_to_distribute} workers to distribute")

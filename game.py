@@ -1,12 +1,41 @@
 #!/usr/bin/python3
-from display import *
+try:
+    from display import *
+except ImportError:  # pygame is optional - the game runs headless without it
+    pass
 from board import *
 from player import RandomPlayer, HumanPlayer
 import random
 from copy import copy
 
+def update_board_view(board, display):
+    if display is not None:
+        display.draw(board)
+
+def open_board_window(player_names):
+    """Open the pygame board window, or return None if pygame is missing."""
+    try:
+        screen = GameScreen(player_names)
+    except NameError:
+        print("pygame is not installed - playing without the board window.")
+        print("Install it with:  sudo apt install python3-pygame")
+        return None
+    except Exception as error:
+        print(f"Could not open the board window ({error}) - playing without it.")
+        return None
+    # human prompts must keep the window responsive while waiting for input
+    import player
+    player.input = screen.input
+    return screen
+
+
+def nice(value):
+    """SMALL_INDIGO_PLANT -> Small indigo plant"""
+    return str(value).replace("_", " ").capitalize()
+
+
 class Game:
-    def __init__(self, players):
+    def __init__(self, players, show_board=False):
         self.players = players
         self.board = GameState(list(players.keys()))
         self.turn_order = list(players.keys())
@@ -14,49 +43,65 @@ class Game:
         self.removed_roles = []
         self.__refresh_plantations()
         self.game_over_condition = "Unknown"
-        self.display = GameScreen(players.keys())
-        
-    def play(self):
         self.game_over = False
-        [player.board(self.board.players[player_name]) for player_name, player in self.players.items()]
+        self.selector_index = 0
+        self.display = None
+        if show_board:
+            self.display = open_board_window(list(players.keys()))
+        
+    def play(self, verbose=True):
+        self.game_over = False
+        self.board.city.round = 0
+        for player_name, player in self.players.items():
+            player.board(self.board.players[player_name])
+            # AI players get read access to the whole (public) game state
+            if hasattr(player, "attach"):
+                player.attach(self, player_name)
 
         while not self.game_over:
-            print(f"++++++++++++++++++++++++ Round {self.rounds_played + 1} +++++++++++++++++++++")
-            print(f"Turn order: {self.turn_order}")
-            print("City board")
-            print(self.board.city)
+            self.play_round()
+
+        if self.display is not None:
+            self._log(f"Game over: {self.game_over_condition}")
+        update_board_view(self.board, self.display)
+        scores = {player_name : self.board.players[player_name].score() for player_name in self.players}
+        if verbose:
+            print(f"Game over after {self.rounds_played} rounds by {self.game_over_condition}")
+            print(f"Scores: {scores}")
+            if any(isinstance(player, HumanPlayer) for player in self.players.values()):
+                input("Press Enter to continue...")
+        return (self.rounds_played, scores)
+
+    def play_round(self, start_index=0):
+        """Play one round of role selections. start_index > 0 resumes a round
+        in the middle (used by AI simulations cloned mid-round)."""
+        if start_index == 0:
+            self.board.city.round += 1
             for player in self.board.players.values():
                 player.selected_role = None
-                
-            for player_name in self.turn_order:
-                # print(f"{player_name} board")
-                # print(self.board.players[player_name])
-                self.display.draw(self.board)
-                self.__play_turn(player_name)
-            self.rounds_played += 1
-            self.turn_order.append(self.turn_order.pop(0))
-            for role in self.board.city.available_roles:
-                role.coins += 1
-                
-            self.board.city.available_roles.extend(self.removed_roles)
-            self.removed_roles = []
-                    
-        print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-        print(f"City: {self.board.city}")
-        print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-        
-        for player_name in self.players:
-            print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-            print(f"{player_name} board")
-            print(self.board.players[player_name])
-            print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
+                player.governor = False
+            self.board.players[self.turn_order[0]].governor = True
+            if self.display is not None:
+                self.display.new_round(self.board.city.round, self.turn_order[0])
 
-        scores = {player_name : self.board.players[player_name].score() for player_name in self.players}        
-        print(f"Game over after {self.rounds_played} rounds by {self.game_over_condition}")
-        print(f"Scores: {scores}")
-        input("Press Enter to continue...")
-        return (self.rounds_played, scores)
-           
+        for index in range(start_index, len(self.turn_order)):
+            self.selector_index = index
+            update_board_view(self.board, self.display)
+            self.__play_turn(self.turn_order[index])
+
+        self.selector_index = 0
+        self.rounds_played += 1
+        self.turn_order.append(self.turn_order.pop(0))
+        for role in self.board.city.available_roles:
+            role.coins += 1
+        self.board.city.available_roles.extend(self.removed_roles)
+        self.removed_roles = []
+
+    def _log(self, message):
+        """Add a line to the game log panel (no-op without a window)."""
+        if self.display is not None:
+            self.display.announce(message, pause=False)
+
     def __refresh_plantations(self):
         required_plantations = len(self.board.players) + 1
         self.board.city.rejected_plantations.extend(self.board.city.available_plantations)
@@ -65,18 +110,18 @@ class Game:
             self.board.city.plantations_storage = self.board.city.plantations_storage[required_plantations:]
         else:
             self.board.city.available_plantations = self.board.city.plantations_storage
-            self.board.city.plantations_storage = self.board.city.rejected_plantations
-            random.shuffle(self.board.city.plantations_storage)
-            missing_plantations = required_plantations - len(self.board.city.available_plantations)
-            self.board.city.available_plantations.extend(self.board.city.plantations_storage[:missing_plantations])
-            self.board.city.plantations_storage = self.board.city.plantations_storage[missing_plantations:]
+            self.board.city.plantations_storage = []
 
     def __play_turn(self, player_name):       
         available_roles = self.board.city.available_roles
         player = self.players[player_name]
         role = player.select_role(available_roles)
         self.board.players[player_name].selected_role = role
-        self.display.draw(self.board)
+        if self.display is not None:
+            coins = f" (+{role.coins} doublons)" if role.coins else ""
+            self.display.announce(f"{player_name} takes {nice(role.type)}{coins}",
+                                  pause=not isinstance(player, HumanPlayer), role=True)
+        update_board_view(self.board, self.display)
         self.board.players[player_name].money += role.coins
         role.coins = 0
         available_roles.remove(role)
@@ -100,55 +145,53 @@ class Game:
             
     def __play_captain(self, turn_order):
         skipped = 0
-        print(f"Ships:")
-        [print(f"{ship.type} ({ship.amount}/{ship.capacity})") for ship in self.board.city.ships]
+        # print(f"Ships:")
+        # [print(f"{ship.type} ({ship.amount}/{ship.capacity})") for ship in self.board.city.ships]
+        # once per captain phase (not once per loading pass)
+        wharf_used = {player_name : False for player_name in turn_order}
+        captain_bonus = 1
         while skipped < len(turn_order):
             skipped = 0
-            wharf_used = {player_name : False for player_name in turn_order}
-            captain_bonus = 1
             for index, player_name in enumerate(turn_order):
-                print(f"Shipment for player {player_name}")
+                update_board_view(self.board, self.display)
+                # print(f"Shipment for player {player_name}")
                 player_board = self.board.players[player_name]
                 loaded = []
                 available_ships = [ship for ship in self.board.city.ships if ship.amount < ship.capacity]
-                print(f"Available ships: {available_ships}")
+                # print(f"Available ships: {available_ships}")
 
                 for ship in self.board.city.ships:
-                    if ship.crop_type != None and ship.amount != ship.capacity:
+                    if ship.crop_type != None:
                         loaded.append(ship.crop_type)
                 shipments = []
                 
                 for crop_type in player_board.crops:
+                    update_board_view(self.board, self.display)
                     if player_board.crops[crop_type] == 0:
                         continue
                     for ship in available_ships:
                         if ship.crop_type == crop_type:
-                            shipment = (crop_type, ship.type)
-                            print(f"appending shipment: {shipment} ({ship.crop_type} ({ship.amount}/{ship.capacity})) for player {player_name}")
-                            shipments.append(shipment)
+                            shipments.append((crop_type, ship.type))
                         elif ship.crop_type == None and crop_type not in loaded:
-                            shipment = (crop_type, ship.type)
-                            print(f"appending shipment: {shipment} ({ship.crop_type} ({ship.amount}/{ship.capacity})) for player {player_name}")
-                            shipments.append(shipment)
-                        elif player_board.active(Building.BuildingType.WHARF) and not wharf_used[player_name]:
-                            shipment = (crop_type, Ship.ShipType.WHARF)
-                            print(f"appending shipment: {shipment} for player {player_name}")
-                            shipments.append(shipment)
+                            shipments.append((crop_type, ship.type))
+                    if player_board.active(Building.BuildingType.WHARF) and not wharf_used[player_name]:
+                        shipments.append((crop_type, Ship.ShipType.WHARF))
                             
                 if len(shipments) == 0:
-                    print(f"Player {player_name} has no shipments to send")
+                    # print(f"Player {player_name} has no shipments to send")
                     skipped += 1
                     continue
                 
-                print(f"{player_name} crops to send:")
-                [print(f"{crop_type} ({amount})") for crop_type, amount in player_board.crops.items()]
+                # print(f"{player_name} crops to send:")
+                # [print(f"{crop_type} ({amount})") for crop_type, amount in player_board.crops.items()]
                 
                 (crop_type, ship_type) = self.players[player_name].select_shipment(shipments)
-                print(f"{player_name} selected {crop_type} on Ship {ship_type}")
+                # print(f"{player_name} selected {crop_type} on Ship {ship_type}")
                 amount_to_load = 0
                 if ship_type == Ship.ShipType.WHARF:
                     wharf_used[player_name] = True
                     amount_to_load = player_board.crops[crop_type]
+                    self.board.city.available_crops[crop_type] += amount_to_load  # the wharf ship sails at once
                 else:
                     ship = [ship for ship in self.board.city.ships if ship.type == ship_type][0]
                     amount_to_load = min(player_board.crops[crop_type], ship.capacity - ship.amount)
@@ -162,8 +205,10 @@ class Game:
                 if player_board.active(Building.BuildingType.HARBOR):
                     points += 1
                 player_board.export_points += points
+                where = "the wharf" if ship_type == Ship.ShipType.WHARF else f"the {int(ship_type)}-ship"
+                self._log(f"  {player_name} ships {amount_to_load} {nice(crop_type)} on {where} (+{points} VP)")
                 self.board.city.available_points -= points
-                print(f"{player_name} sent {amount_to_load} {crop_type} to {ship_type} and got {points} points")
+                # print(f"{player_name} sent {amount_to_load} {crop_type} to {ship_type} and got {points} points")
                 if self.board.city.available_points <= 0:
                     self.game_over = True
                     self.game_over_condition = "end of export points"
@@ -188,6 +233,7 @@ class Game:
                 
                 crops_in_warehouse = []
                 while warehouse_spaces > 0:
+                    update_board_view(self.board, self.display)
                     crop_type = self.players[player_name].select_crop_to_keep_in_warehouse(crops_to_keep)
                     crops_to_keep.pop(crop_type)
                     warehouse_spaces -= 1
@@ -198,9 +244,11 @@ class Game:
                     crop_on_the_beach = list(crops_to_keep.keys())[0]
                     
                 elif len(crops_to_keep) > 1:
+                    update_board_view(self.board, self.display)
                     crop_on_the_beach = self.players[player_name].select_crop_to_keep_on_the_beach(crops_to_keep)
                 if crop_on_the_beach != None:
-                    print(f"{player_name} keeps 1 piece of {crop_on_the_beach} on the beach")
+                    pass
+                    # print(f"{player_name} keeps 1 piece of {crop_on_the_beach} on the beach")
                     
                 for crop_type, amount in player_board.crops.items():
                     if amount == 0:
@@ -213,8 +261,9 @@ class Game:
                         player_board.crops[crop_type] = 0
                         
     def __play_mayor(self, turn_order):
-        print(f"{self.board.city.available_workers} workers to distribute among {len(turn_order)} players")
+        # print(f"{self.board.city.available_workers} workers to distribute among {len(turn_order)} players")
         for index, player_name in enumerate(turn_order):
+            update_board_view(self.board, self.display)
             player_board = self.board.players[player_name]
             new_workers = int(self.board.city.available_workers / len(turn_order))
             if self.board.city.available_workers % len(turn_order) > index :
@@ -223,7 +272,9 @@ class Game:
                 new_workers += 1
                 self.board.city.total_workers -= 1
             player_board.workers += new_workers
-            print(f"{player_name} gets {new_workers} workers")
+            self._log(f"  {player_name} gets {new_workers} colonist{'s' if new_workers != 1 else ''}")
+            # print(f"{player_name} gets {new_workers} workers")
+            update_board_view(self.board, self.display)
             (plantations, buildings) = self.players[player_name].assign_workers(copy(player_board.plantations), copy(player_board.buildings), player_board.workers)
             player_board.plantations = plantations
             player_board.buildings = buildings
@@ -241,6 +292,7 @@ class Game:
     def __play_trader(self, turn_order): 
         market = self.board.city.market
         for index, player_name in enumerate(turn_order):
+            update_board_view(self.board, self.display)
             if len(market) == 4:
                 break
             player_board = self.board.players[player_name]
@@ -263,13 +315,17 @@ class Game:
                     player_board.crops[selected_crop] -= 1
                     market.append(selected_crop)
                     player_board.money += crops[selected_crop]
+                    self._log(f"  {player_name} sells {nice(selected_crop)} for {crops[selected_crop]}")
+        
+        # print(f"Market length = {len(market)}")
         if len(market) == 4:
             for crop_type in market:
                 self.board.city.available_crops[crop_type] +=1
-            market = []                    
+            self.board.city.market = []                    
     
     def __play_builder(self, turn_order):
         for index, player_name in enumerate(turn_order):
+            update_board_view(self.board, self.display)
             player_board = self.board.players[player_name]
             
             discount = 0
@@ -290,10 +346,11 @@ class Game:
                 self.board.city.available_buildings[selected_building] -= 1
                 self.board.players[player_name].money -= available_buildings[selected_building]
                 self.board.players[player_name].buildings[selected_building] = 0
+                self._log(f"  {player_name} builds {nice(selected_building.type)} for {available_buildings[selected_building]}")
                 if player_board.active(Building.BuildingType.UNIVERSITY):
                     self.board.players[player_name].buildings[selected_building] = 1
                     self.board.city.total_workers -= 1
-                if player_board.free_building_spaces == 0:
+                if player_board.free_building_spaces() == 0:
                     self.game_over = True
                     self.game_over_condition = "end of building spaces"
                 
@@ -301,9 +358,11 @@ class Game:
     def __play_prospector(self, turn_order):
         player_name = turn_order[0]
         self.board.players[player_name].money += 1
+        self._log(f"  {player_name} takes 1 doubloon")
     
     def __play_settler(self, turn_order):
         for index, player_name in enumerate(turn_order):
+            update_board_view(self.board, self.display)
             player_board = self.board.players[player_name]
             player = self.players[player_name]
             if player_board.occupied_plantation_spaces() >= 12:
@@ -313,46 +372,59 @@ class Game:
                 plantations_to_choose.append(Plantation.PlantationType.QUARRY)
             
             if player_board.active(Building.BuildingType.HACIENDA): 
-                if player.get_additional_plantation() and len(self.board.city.plantations_storage) > 0:
+                if len(self.board.city.plantations_storage) > 0 and player.get_additional_plantation():
                     additional_plantation = self.board.city.plantations_storage[0]
-                    print(f"Adding additional plantation {additional_plantation}")
+                    # print(f"Adding additional plantation {additional_plantation}")
                     self.board.city.plantations_storage = self.board.city.plantations_storage[1:]
-                    self.board.players[player_name].plantations.append(Plantation(additional_plantation))                
+                    self.board.players[player_name].plantations.append(Plantation(additional_plantation))
+                    self._log(f"  {player_name} draws {nice(additional_plantation)} (hacienda)")
+                    if player_board.occupied_plantation_spaces() >= 12:
+                        continue
                 
             selected_plantation = self.players[player_name].select_plantation(plantations_to_choose)
-            if selected_plantation != Plantation.PlantationType.QUARRY:                
-                self.board.city.available_plantations.remove(selected_plantation)
-            else:
-                self.board.city.remaining_quarries -= 1
-            plantation = Plantation(selected_plantation)
-            if player_board.active(Building.BuildingType.HOSPICE):
-                if player.activate_plantation(selected_plantation):
-                    plantation.active = True
-                    self.board.city.total_workers += 1        
-            self.board.players[player_name].plantations.append(plantation)
+            
+            if selected_plantation != None:
+                if selected_plantation != Plantation.PlantationType.QUARRY:
+                    self.board.city.available_plantations.remove(selected_plantation)
+                else:
+                    self.board.city.remaining_quarries -= 1
+                plantation = Plantation(selected_plantation)
+                if player_board.active(Building.BuildingType.HOSPICE):
+                    if player.activate_plantation(selected_plantation):
+                        plantation.active = True
+                        self.board.city.total_workers -= 1        
+                self.board.players[player_name].plantations.append(plantation)
+                self._log(f"  {player_name} takes {nice(selected_plantation)}")
         self.__refresh_plantations()
 
     def __play_craftsman(self, turn_order):
         for index, player_name in enumerate(turn_order):
+            update_board_view(self.board, self.display)
             player_board = self.board.players[player_name]
             player = self.players[player_name]
             produced_crops = []
+            produced_amounts = []
             for crop_type, volume in player_board.production_potential().items():
                 crop_production = min(volume, self.board.city.available_crops[crop_type])
                 if crop_type not in player_board.crops:
                     player_board.crops[crop_type] = 0
                 if crop_production > 0:
-                    print(f"{player_name} produced {crop_production} of {crop_type}")
+                    # print(f"{player_name} produced {crop_production} of {crop_type}")
                     player_board.crops[crop_type] += crop_production
                     self.board.city.available_crops[crop_type] -= crop_production
                     produced_crops.append(crop_type)
+                    produced_amounts.append(f"{crop_production} {nice(crop_type)}")
             if index == 0:
                 bonus_selection = [crop for crop in produced_crops if self.board.city.available_crops[crop] > 0]
                 if len(bonus_selection) > 0:
                     bonus_crop = player.select_bonus_crop(bonus_selection)
-                    print(f"{player_name} selected {bonus_crop} as his bonus crop")
+                    # print(f"{player_name} selected {bonus_crop} as his bonus crop")
                     if bonus_crop != None:
                         player_board.crops[bonus_crop] += 1
+                        self.board.city.available_crops[bonus_crop] -= 1
+                        produced_amounts.append(f"+1 {nice(bonus_crop)} bonus")
+            if produced_amounts:
+                self._log(f"  {player_name} produces {', '.join(produced_amounts)}")
             if player_board.active(Building.BuildingType.FACTORY):
                 extra_money = 0
                 if len(produced_crops) == 2:
@@ -365,32 +437,17 @@ class Game:
                     extra_money = 5
                 player_board.money += extra_money
 
-player_names = [
-    "Player1",
-    "Player2",
-    "Player3",
-    "Player4",
-    "Player5",
-    # "Patryk"
-]
-
-
-total_rounds = 0
-total_scores = {player_name :0 for player_name in player_names}
-
 def player_gen(player_name):
+    """Map a seat name to a player. "Patryk" is human, "AI<level>" is an AI
+    of that difficulty (1-5), anything else plays randomly."""
     if player_name == "Patryk":
         return HumanPlayer(player_name)
+    if player_name.startswith("AI") and player_name[2:3].isdigit():
+        from ai import create_ai
+        return create_ai(int(player_name[2]))
     return RandomPlayer()
 
-games_to_play = 1
-for i in range(games_to_play):
-    players = { player_name : player_gen(player_name) for player_name in player_names}
-    (rounds, scores) = Game(players).play()
-    total_rounds += rounds
-    for player, score in scores.items():
-        total_scores[player] += score
-    
-print(f"Average rounds: {total_rounds / games_to_play}")
 
-[print(f"Average score: {total_scores[player_name] / games_to_play}") for player_name in players.keys()]
+if __name__ == "__main__":
+    import start_screen
+    start_screen.run(Game)
