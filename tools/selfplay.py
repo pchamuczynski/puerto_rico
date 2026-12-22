@@ -106,7 +106,8 @@ def main():
     parser.add_argument("--heuristics", default="",
                         help="comma separated heuristics files, one per seat or one for all "
                              "(default: heuristics.json)")
-    parser.add_argument("--workers", type=int, default=os.cpu_count())
+    parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 1) - 2),
+                        help="parallel games (default: all cores but two)")
     parser.add_argument("--sim-scale", type=float, default=1.0,
                         help="multiply the simulations of levels 4-5 (e.g. 0.1 for a quick test)")
     parser.add_argument("--out", default="games.jsonl")

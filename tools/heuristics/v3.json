@@ -1,0 +1,16 @@
+{
+  "name": "v3",
+  "comment": "From batches 1-2. v2's role biases did not help the search bots (v2 lost 21.5% vs 28.5%) and did not get more large buildings; v3 drops them and goes for the money and quarries a large building needs.",
+  "heuristics": [
+    "1. Plan for a large building (Guild Hall, Fortress): owning one triples the win rate.",
+    "2. Take quarries: a large building costs 10, quarries cut that by up to 4.",
+    "3. Keep money for the large building: value doubloons higher.",
+    "4. Open with a Small Market; markets fund the large building.",
+    "5. Skip Hacienda, Construction Hut and Large Warehouse."
+  ],
+  "large_building_weight": 1.4,
+  "quarry_weight": 1.5,
+  "money_weight": 1.15,
+  "building_bias": {"GUILD_HALL": 1.5, "FORTRESS": 1.0, "SMALL_MARKET": 1.0, "LARGE_MARKET": 0.5,
+                    "HACIENDA": -0.7, "CONSTRUCTION_HUT": -0.5, "LARGE_WAREHOUSE": -0.5}
+}

@@ -113,7 +113,7 @@ jobs:
         run: |
           nproc; lscpu | grep -E "Model name|Thread|Core" || true
           python3 tools/selfplay.py --games "$GAMES" --start-seed "$START" --levels "$LEVELS" \
-            --heuristics "$HEURISTICS" --sim-scale "$SIM_SCALE" --out "games-$INDEX.jsonl"
+            --heuristics "$HEURISTICS" --sim-scale "$SIM_SCALE" --workers "$(nproc)" --out "games-$INDEX.jsonl"
       - uses: actions/upload-artifact@v4
         with:
           name: games-${{ matrix.shard.index }}
