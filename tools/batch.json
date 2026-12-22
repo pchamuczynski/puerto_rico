@@ -1,11 +1,11 @@
 {
-  "batch": 23,
+  "batch": 24,
   "games": 50,
-  "first_seed": 2100,
+  "first_seed": 2150,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v15.json,tools/heuristics/v16.json,tools/heuristics/v19.json,tools/heuristics/v20.json",
+  "heuristics": "tools/heuristics/v15.json,tools/heuristics/v16.json,tools/heuristics/v20.json,tools/heuristics/v21.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
   "reference": "v15",
-  "note": "series 2 batch 23: v18 dropped (20% over 100 games, 5 of 8 rules ignored); v20 = v16 seat opening + v19 role rules, ignored rules removed"
+  "note": "series 2 batch 24: v19 replaced by v21 (v20 with doubled role preferences, ignored rules removed)"
 }

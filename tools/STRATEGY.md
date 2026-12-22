@@ -176,3 +176,12 @@ At level 4 (120 games) all its rules but two weak ones show in play.
 
 | batch | games | v15 | v16 | v19 | v20 | note |
 |---|---|---|---|---|---|---|
+| 23 | 50 | 20.0% | 27.0% | 25.0% | 28.0% | after 150 games: v16 31.2% (+7.3 vs v15, z +1.3), v19 26.3% (100 g.), v15 23.9% |
+
+Pooled rule checks: v16's indigo-seat opening is followed very clearly (Small Market 0.96 vs 0.07, never a
+Large Indigo Plant), but its quarry, Small Indigo Plant and Mayor rules are ignored. v19's final-round role rules
+show at World Champion level over 100 games (Builder, Prospector, Captain z >= 2.1); at 0.3 they are too small
+to show in 50 games. v21 = v20 with role preferences doubled and the ignored rules removed; it replaces v19.
+
+| batch | games | v15 | v16 | v20 | v21 | note |
+|---|---|---|---|---|---|---|
