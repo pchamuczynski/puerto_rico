@@ -33,6 +33,7 @@ version against v1.
 | 12 | 50 | v3 x2 vs v1 x2 (confirmation) | v3 51.0% +-6.8, -0.04 VP; v3 pooled 200 games: 54.0% +-3.4 (z +1.2), +0.70 +-0.36 VP | v1 |
 | 13 | 50 | v3 x2 vs v1 x2 (confirmation) | v3 49.0% +-6.8, +1.28 VP; v3 pooled 250 games: 53.0% +-3.0 (z +1.0), +0.81 +-0.31 VP (z +2.6) | v1 |
 | 14 | 50 | v3 x2 vs v1 x2 (confirmation) | v3 64.7% +-6.2, +1.39 VP; v3 pooled 300 games: 54.9% +-2.7 (z +1.8), +0.91 +-0.28 VP (z +3.3) | v1 |
+| 15 | 50 | v3 x2 vs v1 x2 (confirmation) | v3 52.7% +-6.8, -0.26 VP; v3 pooled 350 games: 54.6% +-2.5 (z +1.8), +0.74 +-0.26 VP (z +2.8) | v1 |
 
 ## Plan change after batch 11
 
