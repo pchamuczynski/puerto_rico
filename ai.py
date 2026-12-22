@@ -20,7 +20,9 @@ HumanPlayer.  They additionally receive read access to the (public) game state
 through `attach(game, name)`, which Game.play() calls automatically.
 """
 import copy
+import json
 import math
+import os
 import random
 import time
 
@@ -219,8 +221,44 @@ def order_from(game, name):
 # Heuristic player (levels 1-3, and the rollout policy for levels 4-5)
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Tunable strategy ("heuristics"). Every value is neutral by default; a
+# heuristics file (JSON) overrides some of them. Biases are in victory
+# points; weights multiply a part of the evaluation.
+
+NEUTRAL_HEURISTICS = {
+    "name": "neutral",
+    "building_bias": {},        # {"GUILD_HALL": 2.0, "HACIENDA": -1.5, ...}
+    "plantation_bias": {},      # {"CORN": 0.5, "QUARRY": 1.0, ...}
+    "role_bias": {},            # {"TRADER": {"early": 0, "mid": 0.5, "late": 0.5}, ...}
+    "large_building_weight": 1.0,   # value of the end-game bonus of large buildings
+    "quarry_weight": 1.0,           # value of quarries
+    "shipping_weight": 1.0,         # value of the captain phase
+    "trading_weight": 1.0,          # value of the trader phase
+    "money_weight": 1.0,            # value of doubloons
+}
+
+HEURISTICS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "heuristics.json")
+
+
+def load_heuristics(path=None):
+    """Read a heuristics file; missing values stay neutral. With no path,
+    use heuristics.json next to this file (the strategy of the shipped bots)."""
+    path = path or HEURISTICS_FILE
+    result = copy.deepcopy(NEUTRAL_HEURISTICS)
+    if os.path.exists(path):
+        with open(path) as f:
+            result.update(json.load(f))
+    return result
+
+
+def game_phase(game):
+    round_number = getattr(game.board.city, "round", 1) if game is not None else 1
+    return "early" if round_number <= 5 else ("mid" if round_number <= 11 else "late")
+
+
 class HeuristicAI(AbstractPlayer):
-    def __init__(self, epsilon=0.0, rng=None, label="Heuristic AI"):
+    def __init__(self, epsilon=0.0, rng=None, label="Heuristic AI", heuristics=None):
         # note: self.board is set by Game.play() through AbstractPlayer.board()
         self.game = None
         self.name = None
@@ -228,6 +266,7 @@ class HeuristicAI(AbstractPlayer):
         self.rng = rng or random.Random()
         self.forced_roles = []
         self.label = label
+        self.heuristics = heuristics if heuristics is not None else NEUTRAL_HEURISTICS
 
     def attach(self, game, name):
         self.game = game
@@ -245,7 +284,7 @@ class HeuristicAI(AbstractPlayer):
         if self.game is None:
             return 8.0, money_value(8.0)
         rounds_left = remaining_rounds(self.game)
-        return rounds_left, money_value(rounds_left)
+        return rounds_left, money_value(rounds_left) * self.heuristics["money_weight"]
 
     def plantation_value(self, pb, ptype, rounds_left, mv):
         if len(pb.plantations) >= 12:
@@ -256,7 +295,8 @@ class HeuristicAI(AbstractPlayer):
             quarries = counts[PT.QUARRY]
             if quarries >= 4:
                 return 0.1
-            return rounds_left * 0.7 * mv * staff * (1.0 - 0.15 * quarries)
+            return (rounds_left * 0.7 * mv * staff * (1.0 - 0.15 * quarries) * self.heuristics["quarry_weight"]
+                    + self.heuristics["plantation_bias"].get("QUARRY", 0.0))
         crop = PLANTATION_CROP[ptype]
         if crop == CT.CORN:
             unit = 1.0
@@ -265,7 +305,8 @@ class HeuristicAI(AbstractPlayer):
         if counts[ptype] >= 4:
             unit *= 0.6
         diversity = 0.5 if counts[ptype] == 0 else 0.0
-        return rounds_left * CRAFT_RATE * good_value(pb, crop, mv) * unit * staff + diversity
+        return (rounds_left * CRAFT_RATE * good_value(pb, crop, mv) * unit * staff + diversity
+                + self.heuristics["plantation_bias"].get(ptype.name, 0.0))
 
     def large_bonus_estimate(self, pb, btype, rounds_left):
         if btype == BT.GUILD_HALL:
@@ -299,7 +340,7 @@ class HeuristicAI(AbstractPlayer):
             if useful > 0 and capacity[crop] == 0:
                 value += 0.5 + (0.6 * rounds_left * mv if pb.active(BT.FACTORY) else 0.0)
         elif btype in LARGE_BUILDINGS:
-            value += self.large_bonus_estimate(pb, btype, rounds_left)
+            value += self.large_bonus_estimate(pb, btype, rounds_left) * self.heuristics["large_building_weight"]
         else:
             full = full_production(pb)
             production_total = sum(full.values())
@@ -307,7 +348,7 @@ class HeuristicAI(AbstractPlayer):
             if btype == BT.FACTORY:
                 crop_types = max(crop_types, 1)
             value += rounds_left * staff * building_round_utility(pb, btype, mv, production_total, crop_types)
-        return value
+        return value + self.heuristics["building_bias"].get(btype.name, 0.0)
 
     def build_options(self, pb, discount):
         city = self.game.board.city
@@ -520,13 +561,16 @@ class HeuristicAI(AbstractPlayer):
             theirs = [self.craft_gain(players[o], False, mv) for o in others]
         elif rtype == RT.TRADER:
             gains = self.trade_gains(mv)
-            mine, theirs = gains[me], [gains[o] for o in others]
+            weight = self.heuristics["trading_weight"]
+            mine, theirs = gains[me] * weight, [gains[o] * weight for o in others]
         elif rtype == RT.CAPTAIN:
             gains = self.captain_gains(mv)
-            mine, theirs = gains[me], [gains[o] for o in others]
+            weight = self.heuristics["shipping_weight"]
+            mine, theirs = gains[me] * weight, [gains[o] * weight for o in others]
         else:  # prospector
             mine, theirs = mv, [0.0]
-        return mine - 0.8 * sum(theirs) / max(1, len(theirs)) + role.coins * mv
+        bias = self.heuristics["role_bias"].get(rtype.name, {}).get(game_phase(game), 0.0)
+        return mine - 0.8 * sum(theirs) / max(1, len(theirs)) + role.coins * mv + bias
 
     # -- callbacks -----------------------------------------------------------
 
@@ -671,8 +715,9 @@ def clone_game(game, rng):
 class SearchAI(HeuristicAI):
     def __init__(self, time_budget=1.0, horizon_rounds=1, rollout_epsilon=0.0,
                  min_simulations=2, max_simulations=100000, exploration=1.0,
-                 endgame_horizon=0.0, rng=None, label="Search AI"):
-        super().__init__(epsilon=0.0, rng=rng, label=label)
+                 endgame_horizon=0.0, endgame_max_simulations=None, rng=None, label="Search AI",
+                 heuristics=None):
+        super().__init__(epsilon=0.0, rng=rng, label=label, heuristics=heuristics)
         self.time_budget = time_budget
         self.horizon_rounds = horizon_rounds
         self.rollout_epsilon = rollout_epsilon
@@ -681,12 +726,14 @@ class SearchAI(HeuristicAI):
         self.exploration = exploration
         # when fewer than this many rounds seem left, roll out to the very end
         self.endgame_horizon = endgame_horizon
+        # simulation cap for the (slower, play-to-the-end) endgame decisions
+        self.endgame_max_simulations = endgame_max_simulations
         self.last_simulations = 0
 
     def _simulate(self, role_index, horizon):
         clone = clone_game(self.game, self.rng)
         for name in clone.board.players:
-            policy = HeuristicAI(epsilon=self.rollout_epsilon, rng=self.rng)
+            policy = HeuristicAI(epsilon=self.rollout_epsilon, rng=self.rng, heuristics=self.heuristics)
             policy.attach(clone, name)
             policy.board = clone.board.players[name]
             clone.players[name] = policy
@@ -708,6 +755,9 @@ class SearchAI(HeuristicAI):
         horizon = self.horizon_rounds
         if self.endgame_horizon and remaining_rounds(self.game) <= self.endgame_horizon:
             horizon = 100  # play the game out to the end
+        limit = self.max_simulations
+        if horizon == 100 and self.endgame_max_simulations:
+            limit = self.endgame_max_simulations
 
         k = len(roles)
         visits = [0] * k
@@ -716,7 +766,7 @@ class SearchAI(HeuristicAI):
         start = time.perf_counter()
         simulations = 0
         display = getattr(self.game, "display", None)
-        while simulations < self.max_simulations:
+        while simulations < limit:
             if display is not None:
                 display.pump()  # keep the window responsive while thinking
             if simulations >= self.min_simulations * k and time.perf_counter() - start >= self.time_budget:
@@ -735,28 +785,48 @@ class SearchAI(HeuristicAI):
             samples.append(value)
             simulations += 1
         self.last_simulations = simulations
+        self.total_simulations = getattr(self, "total_simulations", 0) + simulations
+        self.decisions = getattr(self, "decisions", 0) + 1
         best = max(range(k), key=lambda i: (totals[i] / visits[i], visits[i]))
         return roles[best]
 
 
 # ---------------------------------------------------------------------------
 
-LEVEL_NAMES = {1: "Novice", 2: "Casual", 3: "Skilled", 4: "Expert", 5: "Master"}
+LEVEL_NAMES = {1: "Novice", 2: "Casual", 3: "Skilled", 4: "Expert", 5: "Master", 6: "World Champion"}
+MAX_LEVEL = 6
 
 
-def create_ai(level, time_scale=1.0, seed=None):
-    """Create an AI player. level: 1 (easiest) .. 5 (master).
-    time_scale multiplies the thinking time of levels 4 and 5."""
+def create_ai(level, time_scale=1.0, seed=None, simulations=None, endgame_simulations=None, heuristics=None):
+    """Create an AI player. level: 1 (easiest) .. 6 (world champion).
+
+    time_scale multiplies the thinking time of the search levels 4-6
+    (0.4 s, 3 s and 10 s per role choice).
+    simulations: give the search levels a fixed number of simulations per
+    role choice instead of a time budget, so their strength does not depend
+    on how fast the computer is (used for experiments); endgame_simulations
+    is the cap for the endgame decisions that play the game out to the end
+    (at 3 s per move a typical PC manages ~400 and ~150).
+    heuristics: strategy settings (see load_heuristics); by default the
+    strategy in heuristics.json."""
     rng = random.Random(seed)
     label = f"AI level {level} ({LEVEL_NAMES.get(level, '?')})"
+    if heuristics is None:
+        heuristics = load_heuristics()
     if level <= 1:
-        return HeuristicAI(epsilon=0.75, rng=rng, label=label)
+        return HeuristicAI(epsilon=0.75, rng=rng, label=label, heuristics=heuristics)
     if level == 2:
-        return HeuristicAI(epsilon=0.3, rng=rng, label=label)
+        return HeuristicAI(epsilon=0.3, rng=rng, label=label, heuristics=heuristics)
     if level == 3:
-        return HeuristicAI(epsilon=0.0, rng=rng, label=label)
+        return HeuristicAI(epsilon=0.0, rng=rng, label=label, heuristics=heuristics)
     if level == 4:
-        return SearchAI(time_budget=0.4 * time_scale, horizon_rounds=1, rollout_epsilon=0.0,
-                        min_simulations=2, exploration=0.7, rng=rng, label=label)
-    return SearchAI(time_budget=3.0 * time_scale, horizon_rounds=2, rollout_epsilon=0.0,
-                    min_simulations=6, exploration=1.0, endgame_horizon=3.5, rng=rng, label=label)
+        settings = dict(time_budget=0.4 * time_scale, horizon_rounds=1, rollout_epsilon=0.0,
+                        min_simulations=2, exploration=0.7)
+    else:
+        seconds = 3.0 if level == 5 else 10.0
+        settings = dict(time_budget=seconds * time_scale, horizon_rounds=2, rollout_epsilon=0.0,
+                        min_simulations=6, exploration=1.0, endgame_horizon=3.5)
+    if simulations:
+        settings.update(time_budget=float("inf"), max_simulations=simulations,
+                        endgame_max_simulations=endgame_simulations or simulations)
+    return SearchAI(rng=rng, label=label, heuristics=heuristics, **settings)

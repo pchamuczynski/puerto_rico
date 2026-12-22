@@ -5,13 +5,14 @@ import pygame
 from display import (window_size, BLACK, WHITE, HIGHLIGHT, HOVER, PANEL_COLOR,
                      BUTTON_COLOR, CITY_BOARD_COLOR, PLAYER_BOARD_COLOR)
 
-LEVELS = {1: "Novice", 2: "Casual", 3: "Skilled", 4: "Expert", 5: "Master"}
+LEVELS = {1: "Novice", 2: "Casual", 3: "Skilled", 4: "Expert", 5: "Master", 6: "World Champion"}
 LEVEL_HINTS = {
     1: "Mostly random moves - good for learning the rules.",
     2: "Reasonable moves, but blunders often.",
     3: "Solid, consistent strategy.",
     4: "Looks ahead: simulates the rest of the round for every role.",
     5: "Simulates hundreds of possible futures for every role (thinks ~3 s per role).",
+    6: "Like Master, but thinks ~10 s per role: several times more simulations.",
 }
 MAX_NAME = 16
 
@@ -74,11 +75,20 @@ class SetupScreen:
         self.screen.fill(CITY_BOARD_COLOR)
 
         center = self.width // 2
-        y = int(self.height * 0.05)
-        y = self.text("PUERTO RICO", center, y, 56, WHITE, True, center=True).bottom + 4
-        y = self.text("Choose the players and press Start", center, y, 20, WHITE, center=True).bottom + 24
+        bots = any(not settings["seats"][i]["human"] for i in range(settings["count"]))
+        # on small screens (e.g. 1366x768 with 5 players) everything is packed tighter
+        title_size, step, gap = 56, 60, 24
+        def needed():
+            return (title_size + 52 + gap + 64 + 28 + settings["count"] * step + (step if bots else 0)
+                    + step + 10 + 56 + 70)
+        if needed() > self.height * 0.97:
+            title_size, step, gap = 36, 50, 12
+        y = int(self.height * (0.05 if gap == 24 else 0.015))
+        y = self.text("PUERTO RICO", center, y, title_size, WHITE, True, center=True).bottom + 4
+        y = self.text("Choose the players and press Start", center, y, 20, WHITE, center=True).bottom + gap
 
-        panel = pygame.Rect(center - 520, y, 1040, int(self.height * 0.95) - y)
+        panel = pygame.Rect(center - 520, y, 1040, max(int(self.height * 0.95) - y, needed() - (y - 0)))
+        panel.height = min(panel.height, self.height - y - 4)
         panel.width = min(panel.width, self.width - 40)
         panel.centerx = center
         pygame.draw.rect(self.screen, PANEL_COLOR, panel, border_radius=12)
@@ -120,17 +130,17 @@ class SetupScreen:
                 for level, label in LEVELS.items():
                     x = self.button(f"{level} {label}", x, y, ("level", index, level), seat["level"] == level,
                                     size=16, hint=f"Level {level} ({label}): {LEVEL_HINTS[level]}").right + 6
-            y += 60
+            y += step
 
         # convenience: all computer players at once
-        if any(not settings["seats"][i]["human"] for i in range(settings["count"])):
+        if bots:
             y += 4
             self.text("All computer players:", left, y + 8, 18, WHITE, True)
             x = left + 230
             for level, label in LEVELS.items():
                 x = self.button(f"{level} {label}", x, y, ("all_levels", level), size=16,
                                 hint=f"Level {level} ({label}): {LEVEL_HINTS[level]}").right + 6
-            y += 60
+            y += step
 
         # seating
         self.text("Seating order:", left, y + 8, 22, HIGHLIGHT, True)
@@ -139,14 +149,14 @@ class SetupScreen:
                         hint="Players are seated in random order.").right + 10
         self.button("As listed", x, y, ("random", False), not settings["random_seating"],
                     hint="Seat 1 starts as governor and picks the first role.")
-        y += 70
+        y += step + 10
 
         if self.hint:
             self.text(self.hint, left, y, 17, WHITE)
         if self.error:
             self.text(self.error, left, y + 26, 18, HOVER, True)
 
-        bottom = panel.bottom - 70
+        bottom = max(panel.bottom - 70, y + 52)
         start = self.button("Start game", center - 190, bottom, ("start",), True, width=180, size=22)
         self.button("Quit", start.right + 20, bottom, ("quit",), width=160, size=22)
         pygame.display.flip()

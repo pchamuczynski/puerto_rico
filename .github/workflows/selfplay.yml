@@ -1,0 +1,148 @@
+# AI self-play experiments on GitHub-hosted runners.
+#
+# Two ways to start a run:
+#  - push a change of tools/batch.json to the "selfplay" branch (used for the
+#    experiment batches; the file holds the settings), or
+#  - "Run workflow" in the Actions tab / gh workflow run selfplay.yml -f games=400
+#    (only once this file is on the default branch).
+# Results: the run's summary page, plus the "selfplay-results" artifact
+# (all-games.jsonl + summary.md).
+name: Self-play
+run-name: "Self-play ${{ github.event_name == 'push' && format('batch from {0}', github.sha) || 'manual run' }}"
+
+on:
+  push:
+    branches: [selfplay]
+    paths: [tools/batch.json]
+  workflow_dispatch:
+    inputs:
+      games:
+        description: "Number of games"
+        default: "400"
+        required: true
+      levels:
+        description: "AI level for each seat, 3-5 seats (e.g. 6,6,6,6 or 5,4,3,3)"
+        default: "6,6,6,6"
+        required: true
+      heuristics:
+        description: "Heuristics file(s): one for all seats or one per seat (empty = heuristics.json)"
+        default: ""
+        required: false
+      first_seed:
+        description: "First game seed (games are reproducible; use a new range for new games)"
+        default: "0"
+        required: true
+      parallel_jobs:
+        description: "Parallel jobs, 4 cores each (the free plan runs 20 at once)"
+        default: "20"
+        required: true
+      sim_scale:
+        description: "Thinking multiplier for levels 4-6 (1 = same strength as in the game)"
+        default: "1"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      levels: ${{ steps.plan.outputs.levels }}
+      heuristics: ${{ steps.plan.outputs.heuristics }}
+      sim_scale: ${{ steps.plan.outputs.sim_scale }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_GAMES: ${{ inputs.games }}
+          IN_LEVELS: ${{ inputs.levels }}
+          IN_HEURISTICS: ${{ inputs.heuristics }}
+          IN_FIRST_SEED: ${{ inputs.first_seed }}
+          IN_PARALLEL_JOBS: ${{ inputs.parallel_jobs }}
+          IN_SIM_SCALE: ${{ inputs.sim_scale }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          if os.environ["EVENT"] == "push":
+              config = json.load(open("tools/batch.json"))
+          else:
+              config = {k: os.environ["IN_" + k.upper()] for k in
+                        ("games", "levels", "heuristics", "first_seed", "parallel_jobs", "sim_scale")}
+          games, first, jobs = int(config["games"]), int(config["first_seed"]), int(config["parallel_jobs"])
+          assert 1 <= games <= 20000 and 1 <= jobs <= 256 and first >= 0
+          levels, heuristics, sim_scale = str(config["levels"]), str(config.get("heuristics", "")), float(config["sim_scale"])
+          assert re.fullmatch(r"[1-6](,[1-6]){2,4}", levels), levels
+          assert re.fullmatch(r"[\w./,-]*", heuristics), heuristics
+          jobs = min(jobs, games)
+          shards, start = [], first
+          for i in range(jobs):
+              count = games // jobs + (1 if i < games % jobs else 0)
+              shards.append({"index": i, "start": start, "games": count})
+              start += count
+          print("shards=" + json.dumps(shards))
+          print(f"levels={levels}")
+          print(f"heuristics={heuristics}")
+          print(f"sim_scale={sim_scale}")
+          PY
+
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    name: play (seeds from ${{ matrix.shard.start }}, ${{ matrix.shard.games }} games)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Play games
+        env:
+          LEVELS: ${{ needs.plan.outputs.levels }}
+          HEURISTICS: ${{ needs.plan.outputs.heuristics }}
+          SIM_SCALE: ${{ needs.plan.outputs.sim_scale }}
+          GAMES: ${{ matrix.shard.games }}
+          START: ${{ matrix.shard.start }}
+          INDEX: ${{ matrix.shard.index }}
+        run: |
+          nproc; lscpu | grep -E "Model name|Thread|Core" || true
+          python3 tools/selfplay.py --games "$GAMES" --start-seed "$START" --levels "$LEVELS" \
+            --heuristics "$HEURISTICS" --sim-scale "$SIM_SCALE" --out "games-$INDEX.jsonl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: games-${{ matrix.shard.index }}
+          path: games-${{ matrix.shard.index }}.jsonl
+          retention-days: 3
+
+  summarize:
+    needs: play
+    if: ${{ !cancelled() }}   # summarise whatever finished, even if a job failed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: games-*
+          merge-multiple: true
+          path: results
+      - name: Analyse
+        run: |
+          cat results/*.jsonl > all-games.jsonl
+          python3 tools/analyze.py all-games.jsonl > summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selfplay-results
+          path: |
+            all-games.jsonl
+            summary.md
+          retention-days: 30

@@ -5,7 +5,7 @@ import sys
 
 from player import HumanPlayer
 
-LEVELS = {1: "Novice", 2: "Casual", 3: "Skilled", 4: "Expert", 5: "Master"}
+LEVELS = {1: "Novice", 2: "Casual", 3: "Skilled", 4: "Expert", 5: "Master", 6: "World Champion"}
 
 BANNER = r"""
  ____                  _          ____  _
@@ -75,10 +75,10 @@ def configure_seats():
         print()
         print_levels()
         if bots == 1 or ask_yes_no("Same difficulty for all computer players?", True):
-            level = ask_number("Computer difficulty", 1, 5, 3)
+            level = ask_number("Computer difficulty", 1, 6, 3)
             levels = [level] * bots
         else:
-            levels = [ask_number(f"Difficulty of computer player {i + 1}", 1, 5, 3) for i in range(bots)]
+            levels = [ask_number(f"Difficulty of computer player {i + 1}", 1, 6, 3) for i in range(bots)]
         for i, level in enumerate(levels):
             name = f"Bot {i + 1} ({LEVELS[level]})"
             taken.add(name)

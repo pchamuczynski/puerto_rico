@@ -1,0 +1,9 @@
+{
+  "batch": 1,
+  "games": 50,
+  "first_seed": 0,
+  "levels": "6,6,6,6",
+  "heuristics": "tools/heuristics/v1.json",
+  "parallel_jobs": 13,
+  "sim_scale": 1
+}
