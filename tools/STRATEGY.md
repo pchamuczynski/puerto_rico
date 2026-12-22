@@ -166,3 +166,13 @@ Every rule is compared with the bot's real play in the same games against a base
 - v16's seat rules work for the indigo seats (Small Market 0.96 vs 0.08, Large Indigo Plant never in the
   opening); its Mayor rule for the corn seats is ignored (a role rule).
 From now on every batch summary has a rule check of each challenger against v15.
+
+| batch | games | v15 | v16 | v18 | v19 | note |
+|---|---|---|---|---|---|---|
+| 22 | 50 | 21.7% | 28.7% | 22.0% | 27.7% | after 100 games: v16 33.3%, v15 25.8%, v18 20.0%; v18 dropped (5 of 8 rules ignored at World Champion level) |
+
+v20 = v16's seat-aware opening + v19's role rules (search_role_weight 1.5), every rule the checks showed as ignored removed.
+At level 4 (120 games) all its rules but two weak ones show in play.
+
+| batch | games | v15 | v16 | v19 | v20 | note |
+|---|---|---|---|---|---|---|

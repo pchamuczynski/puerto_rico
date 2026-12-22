@@ -16,6 +16,7 @@ the difference goes the way the rule says:
     rare       the action (almost) never happens for either version, so the
                rule cannot change much - usually a "never build X" rule that
                the bot already obeyed without it
+    dropped    a rule of the baseline that the candidate does not have (no rule to follow)
     indirect   money_weight: no single action shows it (shown for information)
 
 by_start rules are checked on the players with that start (indigo / corn seat).
@@ -124,7 +125,10 @@ def check(candidate, baseline_name, games, start=None):
             z = 0.0 if mx == my else math.copysign(99.0, direction * (mx - my))
         if table == "money_weight":
             mx, my = -mx, -my
-        if table == "money_weight":
+        neutral = 1.0 if table in WEIGHTS else 0.0
+        if abs(a - neutral) < 1e-9:
+            verdict = "dropped"   # the baseline's rule is not in the candidate
+        elif table == "money_weight":
             verdict = "indirect"
         elif max(abs(mx), abs(my)) < 0.02:
             verdict = "rare"
@@ -161,10 +165,9 @@ def main():
         print("|---|---|---|---|---|---|---|")
         for phase, what, rule, mx, my, z, verdict in sorted(rows, key=lambda r: (PHASES.index(r[0]), -r[5])):
             print(f"| {phase} | {what} | {rule} | {mx:.2f} | {my:.2f} | {z:+.1f} | **{verdict}** |")
-            if start is None:
-                totals[verdict] += 1
+            totals[verdict] += 1
         print()
-    print("Summary (all seats): " + ", ".join(f"{v} {totals[v]}" for v in ("followed", "weak", "ignored", "rare", "indirect")))
+    print("Summary (all groups): " + ", ".join(f"{v} {totals[v]}" for v in ("followed", "weak", "ignored", "rare", "indirect", "dropped")))
 
 
 if __name__ == "__main__":
