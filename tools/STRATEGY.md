@@ -210,3 +210,10 @@ Corn seats lost the Small Market race to the seat-aware indigo seats and opened 
 
 | batch | games | v16 | v21 | v23 | v25 | note |
 |---|---|---|---|---|---|---|
+| 27 | 50 | 22.7% | 27.0% | 21.7% | 28.7% | vs v16 so far: v21 +3.0 (200 g., z +0.6), v23 +6.7 (100 g., z +1.0), v25 +6.0 (50 g.); v23 dropped |
+
+The remaining differences are a few percent: the field is narrowed so each version gets more games.
+v26 = v25 + v21's role rules (the full plan: seat openings, building plan per phase, role rules).
+
+| batch | games | v16 | v21 | v25 | v26 | note |
+|---|---|---|---|---|---|---|

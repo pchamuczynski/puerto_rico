@@ -1,11 +1,11 @@
 {
-  "batch": 27,
+  "batch": 28,
   "games": 50,
-  "first_seed": 2300,
+  "first_seed": 2350,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v16.json,tools/heuristics/v21.json,tools/heuristics/v23.json,tools/heuristics/v25.json",
+  "heuristics": "tools/heuristics/v16.json,tools/heuristics/v21.json,tools/heuristics/v25.json,tools/heuristics/v26.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
   "reference": "v16",
-  "note": "series 2 batch 27: v24 dropped (16.7%); v25 = v23 + corn seats avoid the Large Indigo Plant, Fortress rule dropped"
+  "note": "series 2 batch 28: v23 dropped (v25 is its refinement); v26 = v25 + v21's role rules"
 }

@@ -1,0 +1,179 @@
+{
+  "name": "v26",
+  "large_building_weight": {
+    "middle": 1.6,
+    "final": 1.5
+  },
+  "quarry_weight": {
+    "opening": 1.8,
+    "middle": 1.3,
+    "final": 0.6
+  },
+  "money_weight": {
+    "opening": 1.1,
+    "middle": 1.3,
+    "final": 1.0
+  },
+  "trading_weight": {
+    "opening": 1.0,
+    "middle": 1.1,
+    "final": 1.0
+  },
+  "building_bias": {
+    "GUILD_HALL": {
+      "middle": 2.0,
+      "final": 1.5
+    },
+    "FORTRESS": {
+      "middle": 1.2,
+      "final": 1.0
+    },
+    "SMALL_MARKET": {
+      "opening": 1.2
+    },
+    "LARGE_MARKET": {
+      "opening": 0.3,
+      "middle": 0.8,
+      "final": -0.8
+    },
+    "TOBACCO_STORAGE": {
+      "opening": 0.8,
+      "final": -1.0
+    },
+    "COFFEE_ROASTER": {
+      "opening": 0.8,
+      "middle": 0.3,
+      "final": -1.0
+    },
+    "LARGE_INDIGO_PLANT": {
+      "opening": -0.6
+    },
+    "WHARF": {
+      "middle": 0.6
+    },
+    "HACIENDA": -0.7,
+    "CONSTRUCTION_HUT": {
+      "opening": -0.6,
+      "middle": -0.6,
+      "final": -2.0
+    },
+    "HOSPICE": {
+      "middle": -0.3
+    },
+    "LARGE_WAREHOUSE": -0.3,
+    "FACTORY": {
+      "middle": 1.0
+    },
+    "SMALL_SUGAR_MILL": {
+      "middle": -1.0
+    },
+    "LARGE_SUGAR_MILL": {
+      "middle": -2.5
+    }
+  },
+  "plantation_bias": {
+    "QUARRY": {
+      "opening": 0.5
+    },
+    "INDIGO": {
+      "opening": -0.3
+    },
+    "TOBACCO": {
+      "opening": 0.2
+    },
+    "SUGAR": {
+      "middle": -0.5
+    }
+  },
+  "role_bias": {
+    "TRADER": {
+      "middle": 0.4
+    },
+    "CRAFTSMAN": {
+      "final": -0.6
+    },
+    "PROSPECTOR": {
+      "final": -0.6
+    },
+    "BUILDER": {
+      "final": 0.6
+    },
+    "CAPTAIN": {
+      "final": 0.6
+    }
+  },
+  "comment": "v25 (seat openings, middle/final building plan, corn seats avoid the Large Indigo Plant) + v21's role rules (search_role_weight 1.5, doubled role preferences).",
+  "heuristics": [
+    "Opening, indigo start: Small Market and a quarry first, no Large Indigo Plant, fewer Prospectors.",
+    "Opening, corn start: Small Market or Tobacco Storage first; Mayor early.",
+    "Middle and final rounds: as v15.",
+    "Middle: Factory, Fortress and Guild Hall; no sugar (mills or plantations).",
+    "Final: no new production buildings or Large Market (production counts half); Fortress / Guild Hall.",
+    "Opening, corn seats: no Large Indigo Plant either.",
+    "Roles (search_role_weight 1.5): Trader in the middle game; Builder and Captain over Craftsman and Prospector in the final rounds; indigo seats fewer Prospectors, corn seats early Mayor."
+  ],
+  "by_start": {
+    "INDIGO": {
+      "building_bias": {
+        "SMALL_MARKET": {
+          "opening": 2.0
+        },
+        "LARGE_INDIGO_PLANT": {
+          "opening": -3.0,
+          "middle": -0.3
+        },
+        "SMALL_INDIGO_PLANT": {
+          "opening": -0.3
+        }
+      },
+      "plantation_bias": {
+        "QUARRY": {
+          "opening": 0.9
+        },
+        "INDIGO": {
+          "opening": -0.6
+        },
+        "TOBACCO": {
+          "opening": 0.2
+        }
+      },
+      "role_bias": {
+        "PROSPECTOR": {
+          "opening": -0.4,
+          "final": -0.6
+        }
+      },
+      "production_weight": {
+        "opening": 0.5,
+        "final": 0.5
+      }
+    },
+    "CORN": {
+      "building_bias": {
+        "TOBACCO_STORAGE": {
+          "opening": 1.1,
+          "final": -1.0
+        },
+        "SMALL_MARKET": {
+          "opening": 1.4
+        },
+        "LARGE_INDIGO_PLANT": {
+          "opening": -3.0
+        }
+      },
+      "role_bias": {
+        "MAYOR": {
+          "opening": 0.4
+        }
+      },
+      "production_weight": {
+        "opening": 0.5,
+        "final": 0.5
+      }
+    }
+  },
+  "production_weight": {
+    "final": 0.5
+  },
+  "search_role_weight": 1.5
+}
