@@ -1,10 +1,10 @@
 {
-  "batch": 5,
+  "batch": 6,
   "games": 50,
-  "first_seed": 200,
+  "first_seed": 250,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v3.json,tools/heuristics/v1.json,tools/heuristics/v3.json,tools/heuristics/v1.json",
+  "heuristics": "tools/heuristics/v8.json,tools/heuristics/v1.json,tools/heuristics/v8.json,tools/heuristics/v1.json",
   "parallel_jobs": 13,
   "sim_scale": 1,
-  "note": "batch 5: v3 vs v1, third and last batch for v3"
+  "note": "batch 6: v8 (candidate) vs v1 (best so far)"
 }

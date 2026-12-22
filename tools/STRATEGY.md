@@ -35,3 +35,17 @@ version against v1.
 
 Local level-4 pre-checks vs v3: v4 (many more quarries) 48.5% +-3.1, v5 (harder large-building push) 46.5% +-3.1, v6 (coffee/tobacco engine, from the strongest correlation in batches 1-4) 40.2% +-4.5: all dropped. Correlations in the winners' games do not carry over when a bot forces them. Next: ablations of v3 (v3a weights only, v3b building preferences only).
 v2's role preferences were dropped: the World Champion already searches over roles, and the biases did not help it.
+
+## Level-4 screening on GitHub (400 games each, against v1)
+
+| version | idea | win share | score margin |
+|---|---|---|---|
+| v3 | reference | 52.5% +-2.4 | +0.44 |
+| v3a | v3 weights only | 49.1% +-2.4 | +0.07 |
+| v3b | v3 building preferences only | 49.2% +-2.4 | -0.16 |
+| v7 | v3 x1.5 | 54.7% +-2.4 | +0.99 |
+| v8 | v3 x2 (money x1.3) | 59.6% +-2.3 | +0.96 |
+| v9 | v3 + money x1.3, trading x1.15 | 59.2% +-2.4 | +0.76 |
+| v10 | v3 + shipping x0.85 | 54.3% +-2.4 | +0.45 |
+
+Only the combination of v3's parts helps, and it was too timid: at double strength (v8) it clearly beats v1.
