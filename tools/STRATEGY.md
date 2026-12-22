@@ -202,3 +202,11 @@ production buildings or Large Market); v24 = v21 + the same (v16/v23 vs v21/v24 
 
 | batch | games | v16 | v21 | v23 | v24 | note |
 |---|---|---|---|---|---|---|
+| 26 | 50 | 19.7% | 29.7% | 34.0% | 16.7% | v23 +14.3 vs v16 (z +1.4); v24 dropped. Factory and "no late production buildings" followed, Fortress rule ignored |
+
+Corn seats lost the Small Market race to the seat-aware indigo seats and opened with a Large Indigo Plant
+(235 of 300 corn seats in batches 24-26, 22% win rate; Small Market 33%). v25 = v23 + corn seats avoid it too
+(they open with Small Indigo Plant / Small Market instead), Fortress rule dropped.
+
+| batch | games | v16 | v21 | v23 | v25 | note |
+|---|---|---|---|---|---|---|
