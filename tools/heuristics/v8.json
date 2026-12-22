@@ -1,0 +1,23 @@
+{
+  "name": "v8",
+  "comment": "v3 with every change from neutral scaled by 2.0.",
+  "heuristics": [
+    "1. Plan for a large building (Guild Hall, Fortress): owning one triples the win rate.",
+    "2. Take quarries: a large building costs 10, quarries cut that by up to 4.",
+    "3. Keep money for the large building: value doubloons higher.",
+    "4. Open with a Small Market; markets fund the large building.",
+    "5. Skip Hacienda, Construction Hut and Large Warehouse."
+  ],
+  "large_building_weight": 1.8,
+  "quarry_weight": 2.0,
+  "money_weight": 1.3,
+  "building_bias": {
+    "GUILD_HALL": 3.0,
+    "FORTRESS": 2.0,
+    "SMALL_MARKET": 2.0,
+    "LARGE_MARKET": 1.0,
+    "HACIENDA": -1.4,
+    "CONSTRUCTION_HUT": -1.0,
+    "LARGE_WAREHOUSE": -1.0
+  }
+}
