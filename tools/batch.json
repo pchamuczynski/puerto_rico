@@ -1,11 +1,11 @@
 {
-  "batch": 45,
+  "batch": 46,
   "games": 80,
-  "first_seed": 10320,
+  "first_seed": 10400,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v37.json,tools/heuristics/v38.json,tools/heuristics/v39.json",
+  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v37.json,tools/heuristics/v40.json,tools/heuristics/v41.json",
   "parallel_jobs": 20,
   "sim_scale": 1,
   "reference": "v29",
-  "note": "series 3: league v29 / search evaluation weights on v30: v37 production x0.8, v38 production x1.25, v39 play against the leader"
+  "note": "series 3: league v29 / search evaluation weights on v30: v37 production x0.8, v40 money x1.25, v41 against the average opponent"
 }
