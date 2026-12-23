@@ -1,0 +1,152 @@
+{
+  "name": "v49",
+  "large_building_weight": {
+    "middle": 1.6,
+    "final": 1.5
+  },
+  "quarry_weight": {
+    "opening": 1.8,
+    "middle": 1.3,
+    "final": 0.6
+  },
+  "money_weight": {
+    "opening": 1.1,
+    "middle": 1.3,
+    "final": 1.0
+  },
+  "trading_weight": {
+    "opening": 1.0,
+    "middle": 1.1,
+    "final": 1.0
+  },
+  "building_bias": {
+    "GUILD_HALL": {
+      "middle": 2.0,
+      "final": 1.5
+    },
+    "FORTRESS": {
+      "middle": 1.2,
+      "final": 1.0
+    },
+    "SMALL_MARKET": {
+      "opening": 1.2
+    },
+    "LARGE_MARKET": {
+      "opening": 0.3,
+      "middle": 0.8,
+      "final": -0.8
+    },
+    "TOBACCO_STORAGE": {
+      "opening": 0.8
+    },
+    "COFFEE_ROASTER": {
+      "opening": 0.8,
+      "middle": 0.3,
+      "final": -1.0
+    },
+    "LARGE_INDIGO_PLANT": {
+      "opening": -0.6
+    },
+    "HACIENDA": -0.7,
+    "CONSTRUCTION_HUT": {
+      "opening": -0.6,
+      "middle": -0.6,
+      "final": -2.0
+    },
+    "LARGE_WAREHOUSE": -0.3,
+    "FACTORY": {
+      "middle": 1.0
+    }
+  },
+  "plantation_bias": {
+    "QUARRY": {
+      "opening": 0.5
+    },
+    "INDIGO": {
+      "opening": -0.3
+    },
+    "TOBACCO": {
+      "opening": 0.2
+    },
+    "SUGAR": {
+      "middle": -0.5
+    }
+  },
+  "role_bias": {
+    "CRAFTSMAN": {
+      "final": -0.6
+    },
+    "PROSPECTOR": {
+      "final": -0.6
+    },
+    "BUILDER": {
+      "final": 0.6
+    },
+    "CAPTAIN": {
+      "final": 0.6
+    }
+  },
+  "comment": "v30, but the search explores twice as much (weaker-looking roles get more simulations).",
+  "heuristics": [
+    "1. Opening, indigo seats (1-2): buy a Small Market first (or a Large Market), never a Large Indigo Plant, no more indigo plantations (future production counts half in the opening).",
+    "2. Opening, corn seats (3-4): no Large Indigo Plant either; a Small Market or Tobacco Storage when one is left.",
+    "3. Opening, all seats: take a quarry; Tobacco Storage or Coffee Roaster when affordable.",
+    "4. Middle game: Factory, Guild Hall, Fortress or Large Market; fewer sugar plantations; no Hacienda.",
+    "5. Final rounds: buy and man a large building; no new production building, Coffee Roaster, Large Market or Construction Hut (production counts half).",
+    "6. Final rounds: the role preferences count in the real (searched) role choice: Captain and Builder over Craftsman and Prospector.",
+    "7. Search: the search explores twice as much (weaker-looking roles get more simulations)."
+  ],
+  "by_start": {
+    "INDIGO": {
+      "building_bias": {
+        "SMALL_MARKET": {
+          "opening": 2.0
+        },
+        "LARGE_INDIGO_PLANT": {
+          "opening": -3.0
+        }
+      },
+      "plantation_bias": {
+        "INDIGO": {
+          "opening": -0.6
+        },
+        "TOBACCO": {
+          "opening": 0.2
+        }
+      },
+      "role_bias": {
+        "PROSPECTOR": {
+          "final": -0.6
+        }
+      },
+      "production_weight": {
+        "opening": 0.5,
+        "final": 0.5
+      }
+    },
+    "CORN": {
+      "building_bias": {
+        "TOBACCO_STORAGE": {
+          "opening": 1.1
+        },
+        "SMALL_MARKET": {
+          "opening": 1.4
+        },
+        "LARGE_INDIGO_PLANT": {
+          "opening": -3.0
+        }
+      },
+      "production_weight": {
+        "opening": 0.5,
+        "final": 0.5
+      }
+    }
+  },
+  "production_weight": {
+    "final": 0.5
+  },
+  "search_role_weight": {
+    "final": 1.5
+  },
+  "exploration_scale": 2.0
+}

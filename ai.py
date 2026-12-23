@@ -246,6 +246,8 @@ NEUTRAL_HEURISTICS = {
     "search_role_weight": 0.0,      # levels 4-6: how much role_bias counts in the searched role choice
     "search_builds": 0,             # levels 4-6: compare the N best buildings (and none) by simulation
     "build_search_share": 0.3,      # ... with this share of the role-choice budget
+    "exploration_scale": 1.0,       # levels 4-6: multiplies the UCB exploration of the search
+    "rollout_epsilon": 0.0,         # levels 4-6: chance of a random move in the simulated games
     "eval_weight": {},              # levels 4-6: scale parts of the position estimate the search uses
                                     # (money, goods, stream, buildings, quarries; leader = weight of the best opponent, 0.5)
     # Optional: "opening_rounds" (default 4) and "final_rounds" (default 3.0) move the
@@ -1001,6 +1003,9 @@ def create_ai(level, time_scale=1.0, seed=None, simulations=None, endgame_simula
         seconds = 3.0 if level == 5 else 10.0
         settings = dict(time_budget=seconds * time_scale, horizon_rounds=2, rollout_epsilon=0.0,
                         min_simulations=6, exploration=1.0, endgame_horizon=3.5)
+    # search settings that a heuristics file may change (levels 4-6)
+    settings["exploration"] *= heuristics.get("exploration_scale", 1.0)
+    settings["rollout_epsilon"] = heuristics.get("rollout_epsilon", settings["rollout_epsilon"])
     if simulations:
         settings.update(time_budget=float("inf"), max_simulations=simulations,
                         endgame_max_simulations=endgame_simulations or simulations)
