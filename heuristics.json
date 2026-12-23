@@ -1,5 +1,5 @@
 {
-  "name": "v29",
+  "name": "v59",
   "large_building_weight": {
     "middle": 1.6,
     "final": 1.5
@@ -47,17 +47,11 @@
     "LARGE_INDIGO_PLANT": {
       "opening": -0.6
     },
-    "WHARF": {
-      "middle": 0.6
-    },
     "HACIENDA": -0.7,
     "CONSTRUCTION_HUT": {
       "opening": -0.6,
       "middle": -0.6,
       "final": -2.0
-    },
-    "HOSPICE": {
-      "middle": -0.3
     },
     "LARGE_WAREHOUSE": -0.3,
     "FACTORY": {
@@ -92,14 +86,15 @@
       "final": 0.6
     }
   },
-  "comment": "Shipped strategy of the bots = v29 (series 2, batches 21-40). Confirmed at World Champion level: 53.9% +-2.1 win share against v16 over 500 four-player games (z +1.8), +0.73 +-0.21 VP per player (z +3.5); v16 beat the previous champion v15 by +11.9 points (z +2.8, 250 games). Every rule listed below is followed in play (tools/rulecheck.py). See tools/STRATEGY.md.",
+  "comment": "Shipped strategy of the bots = v59 (series 3, batches 41-65, 2000 World Champion games on the engine with the Hospice/University fix). Confirmed at World Champion level with duplicate deals: 79.2% +-2.0 win share against v29 over 400 four-player games, two seats each (z +15.0), +4.57 +-0.24 VP per player; level 5: 74% (z +4.2, 48 games), level 4: even. The building/plantation/role rules are v29's without the four that were ignored; the gain comes from the search: in its simulated games the opponents make a random move 40% of the time and the bot itself 10%, so it no longer optimises against one predicted line of play.",
   "heuristics": [
     "1. Opening, indigo seats (1-2): buy a Small Market first (or a Large Market), never a Large Indigo Plant, no more indigo plantations (future production counts half in the opening).",
     "2. Opening, corn seats (3-4): no Large Indigo Plant either; a Small Market or Tobacco Storage when one is left.",
     "3. Opening, all seats: take a quarry; Tobacco Storage or Coffee Roaster when affordable.",
     "4. Middle game: Factory, Guild Hall, Fortress or Large Market; fewer sugar plantations; no Hacienda.",
     "5. Final rounds: buy and man a large building; no new production building, Coffee Roaster, Large Market or Construction Hut (production counts half).",
-    "6. Final rounds: the role preferences count in the real (searched) role choice: Captain and Builder over Craftsman and Prospector."
+    "6. Final rounds: the role preferences count in the real (searched) role choice: Captain and Builder over Craftsman and Prospector.",
+    "7. Search: in the simulated games the opponents make a random move 40% of the time, the bot itself 10%."
   ],
   "by_start": {
     "INDIGO": {
@@ -108,17 +103,10 @@
           "opening": 2.0
         },
         "LARGE_INDIGO_PLANT": {
-          "opening": -3.0,
-          "middle": -0.3
-        },
-        "SMALL_INDIGO_PLANT": {
-          "opening": -0.3
+          "opening": -3.0
         }
       },
       "plantation_bias": {
-        "QUARRY": {
-          "opening": 0.9
-        },
         "INDIGO": {
           "opening": -0.6
         },
@@ -159,5 +147,7 @@
   },
   "search_role_weight": {
     "final": 1.5
-  }
+  },
+  "rollout_epsilon": 0.4,
+  "rollout_epsilon_self": 0.1
 }

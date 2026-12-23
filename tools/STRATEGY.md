@@ -331,3 +331,41 @@ Confirmation (batches 61-65, 400 games, duplicate deals): v59 against v29, two s
 | 63 | 80 | 84.2% | +4.98 | 82.4% +- 2.4 (even = 50%, z = +13.7) | |
 | 64 | 80 | 72.5% | +4.31 | 79.9% +- 2.1 (even = 50%, z = +13.9) | |
 | 65 | 80 | 76.5% | +4.28 | 79.2% +- 2.0 (even = 50%, z = +15.0) | |
+
+## Result of series 3 (batches 41-65, 2000 World Champion games): v59, shipped in heuristics.json
+
+Confirmation (batches 61-65, 400 games, duplicate deals, two seats each): v59 against v29 won **79.2% +-2.0** of the
+seats (z +15.0) and scored **+4.57 +-0.24 VP** per player; indigo seats 32.6% vs 8.5%, corn seats 46.6% vs 12.2%.
+Every batch agreed (72.5-84.2%). Level 5 (48 local games): 74% (z +4.2), +2.9 VP; level 4 (96 games): even.
+
+Champions: v29 -> v50 (10% random moves in the simulated games, +2.9 VP over v29) -> v51 (20%, +1.4 VP over v50)
+-> v59 (opponents 40%, the bot itself 10%, +1.4 VP over v51).
+
+What v59 is: v29's rules without the four that were ignored at World Champion level (indigo-seat quarry, Small
+Indigo Plant, middle-game Large Indigo Plant, Wharf) and without the Hospice penalty, plus two search settings,
+`rollout_epsilon` 0.4 and `rollout_epsilon_self` 0.1. Before, every simulated game assumed all players follow the
+heuristic policy exactly, so the search optimised against one predicted line of play; now the opponents of the
+simulation are unpredictable and the search prefers choices that work against many replies.
+
+How it plays differently (per player, confirmation games, v59 vs v29): 14.65 vs 12.82 building VP, 3.18 vs 1.41
+large-building bonus VP, 20.66 vs 19.69 shipping VP; more Captain (2.84 vs 2.44) and Mayor (2.64 vs 2.23), less
+Craftsman (1.99 vs 2.25) and Prospector (1.61 vs 1.98).
+
+What did not work (all measured against the champion of the time):
+- Hospice now that it works (v31): -15.8 points, the bot that bought twice the Hospices lost; avoiding it (v33) even.
+- Middle-game shipping buildings (v32): ignored at World Champion level.
+- Longer final phase (v34, v63), corn-seat opening roles (v36): even or worse.
+- Search evaluation weights (eval_weight, new): production x1.25 -2.0 VP, x0.8 even; money x1.25 even over 320 games;
+  goods x1.3, leader/average opponent weighting: even or worse.
+- Searched building choice (search_builds, new): changes the purchases (fewer Small Markets, more Hacienda), not the
+  result, with and without random rollout moves.
+- Exploration x0.5 / x2: even / -1.4 VP. 30% or 50% random moves: no better than 20% or 40/10.
+- Without the searched final-round role rules (v62): even, so they are kept.
+
+Tools added in series 3: duplicate deals (`--duplicate`, `"duplicate": true` in batch.json), and heuristics keys
+`eval_weight`, `search_builds`/`build_search_share`, `exploration_scale`, `rollout_epsilon`, `rollout_epsilon_self`
+(all neutral when unset; seeded play checked identical after each change).
+Reports: `tools/results/phases-series3.md` (2000 games), `league-confirmation-series3.md`, `rulecheck-v59.md`.
+Note: v59's inherited building/plantation rules were last rule-checked under v29's search; with the new search
+the indigo-seat quarry rule even reversed (more quarries, 0.53 vs 0.37) - worth a fresh rule check against a
+neutral bot in a next round.
