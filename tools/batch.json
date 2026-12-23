@@ -1,11 +1,11 @@
 {
-  "batch": 43,
+  "batch": 44,
   "games": 80,
-  "first_seed": 10160,
+  "first_seed": 10240,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v30.json,tools/heuristics/v33.json,tools/heuristics/v34.json",
+  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v34.json,tools/heuristics/v35.json,tools/heuristics/v36.json",
   "parallel_jobs": 20,
   "sim_scale": 1,
   "reference": "v29",
-  "note": "series 3: league v29 / v30 cleanup / v33 no Hospice / v34 final phase = last 4 rounds"
+  "note": "series 3: league v29 / v34 final phase = last 4 rounds / v35 = v34 + no Hospice / v36 = v35 + corn-seat opening Settler over Captain"
 }
