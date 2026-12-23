@@ -347,8 +347,10 @@ class Game:
                 self.board.players[player_name].money -= available_buildings[selected_building]
                 self.board.players[player_name].buildings[selected_building] = 0
                 self._log(f"  {player_name} builds {nice(selected_building.type)} for {available_buildings[selected_building]}")
-                if player_board.active(Building.BuildingType.UNIVERSITY):
+                if player_board.active(Building.BuildingType.UNIVERSITY) and self.board.city.total_workers > 0:
+                    # the free colonist comes from the supply and joins the player's colonists
                     self.board.players[player_name].buildings[selected_building] = 1
+                    self.board.players[player_name].workers += 1
                     self.board.city.total_workers -= 1
                 if player_board.free_building_spaces() == 0:
                     self.game_over = True
@@ -389,10 +391,12 @@ class Game:
                 else:
                     self.board.city.remaining_quarries -= 1
                 plantation = Plantation(selected_plantation)
-                if player_board.active(Building.BuildingType.HOSPICE):
+                if player_board.active(Building.BuildingType.HOSPICE) and self.board.city.total_workers > 0:
                     if player.activate_plantation(selected_plantation):
+                        # the free colonist comes from the supply and joins the player's colonists
                         plantation.active = True
-                        self.board.city.total_workers -= 1        
+                        player_board.workers += 1
+                        self.board.city.total_workers -= 1
                 self.board.players[player_name].plantations.append(plantation)
                 self._log(f"  {player_name} takes {nice(selected_plantation)}")
         self.__refresh_plantations()
