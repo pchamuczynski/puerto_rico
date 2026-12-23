@@ -157,18 +157,20 @@ def large_bonus_now(pb, building):
     return manned - empty
 
 
-def evaluate(game, name, rounds_left=None, mv=None):
-    """Estimated final victory points of a player."""
+def evaluate(game, name, rounds_left=None, mv=None, weights=None):
+    """Estimated final victory points of a player. weights (from the heuristics'
+    eval_weight) scale the parts of the estimate: money, goods, stream, buildings, quarries."""
+    w = weights or {}
     if rounds_left is None:
         rounds_left = remaining_rounds(game)
         mv = money_value(rounds_left)
     pb = game.board.players[name]
-    value = pb.score() + pb.money * mv
+    value = pb.score() + pb.money * mv * w.get("money", 1.0)
     if rounds_left <= 0:
         return value
 
     for crop, amount in pb.crops.items():
-        value += amount * good_value(pb, crop, mv) * 0.7
+        value += amount * good_value(pb, crop, mv) * 0.7 * w.get("goods", 1.0)
 
     counts = plantation_counts(pb)
     capacity = building_capacity(pb)
@@ -184,28 +186,32 @@ def evaluate(game, name, rounds_left=None, mv=None):
         production_total += rate
         if rate >= 0.5:
             crop_types += 1
-    value += rounds_left * CRAFT_RATE * stream
+    value += rounds_left * CRAFT_RATE * stream * w.get("stream", 1.0)
 
     for building, workers in pb.buildings.items():
         if building.type in PRODUCTION_BUILDINGS:
             continue
         staffed = 1.0 if workers > 0 else 0.5
-        value += rounds_left * staffed * building_round_utility(pb, building.type, mv, production_total, crop_types)
+        value += (rounds_left * staffed * building_round_utility(pb, building.type, mv, production_total, crop_types)
+                  * w.get("buildings", 1.0))
 
     quarries = counts[PT.QUARRY]
     active_quarries = min(pb.active_quarries(), 4)
-    value += rounds_left * 0.6 * mv * (active_quarries + 0.5 * max(0, min(quarries, 4) - active_quarries))
+    value += (rounds_left * 0.6 * mv * (active_quarries + 0.5 * max(0, min(quarries, 4) - active_quarries))
+              * w.get("quarries", 1.0))
     value += 0.15 * max(0, pb.unemployed_workers())
     return value
 
 
-def relative_value(game, name):
-    """How far ahead of the opponents a player is (what the search maximises)."""
+def relative_value(game, name, weights=None):
+    """How far ahead of the opponents a player is (what the search maximises).
+    weights["leader"]: how much the strongest opponent counts against the average one (0.5)."""
     rounds_left = remaining_rounds(game)
     mv = money_value(rounds_left)
-    mine = evaluate(game, name, rounds_left, mv)
-    others = [evaluate(game, other, rounds_left, mv) for other in game.board.players if other != name]
-    result = mine - 0.5 * max(others) - 0.5 * sum(others) / len(others)
+    mine = evaluate(game, name, rounds_left, mv, weights)
+    others = [evaluate(game, other, rounds_left, mv, weights) for other in game.board.players if other != name]
+    leader = (weights or {}).get("leader", 0.5)
+    result = mine - leader * max(others) - (1.0 - leader) * sum(others) / len(others)
     if game.game_over:
         result += 3.0 if mine > max(others) else (-3.0 if mine < max(others) else 0.0)
     return result
@@ -238,6 +244,8 @@ NEUTRAL_HEURISTICS = {
     "money_weight": 1.0,            # value of doubloons
     "production_weight": 1.0,       # value of the future production of a production building
     "search_role_weight": 0.0,      # levels 4-6: how much role_bias counts in the searched role choice
+    "eval_weight": {},              # levels 4-6: scale parts of the position estimate the search uses
+                                    # (money, goods, stream, buildings, quarries; leader = weight of the best opponent, 0.5)
     # Optional: "opening_rounds" (default 4) and "final_rounds" (default 3.0) move the
     # phase borders; "by_start": {"INDIGO": {...}, "CORN": {...}} overrides any entry
     # for players who started with that plantation (i.e. by seat).
@@ -818,6 +826,7 @@ class SearchAI(HeuristicAI):
         # simulation cap for the (slower, play-to-the-end) endgame decisions
         self.endgame_max_simulations = endgame_max_simulations
         self.last_simulations = 0
+        self._eval_weights = None
 
     def _simulate(self, role_index, horizon):
         clone = clone_game(self.game, self.rng)
@@ -832,7 +841,7 @@ class SearchAI(HeuristicAI):
         while not clone.game_over and rounds < horizon:
             clone.play_round()
             rounds += 1
-        return relative_value(clone, self.name)
+        return relative_value(clone, self.name, self._eval_weights)
 
     def select_role(self, roles):
         if self.forced_roles:
@@ -848,6 +857,10 @@ class SearchAI(HeuristicAI):
         if horizon == 100 and self.endgame_max_simulations:
             limit = self.endgame_max_simulations
 
+        # eval_weight: how the search judges the simulated positions, for the current phase
+        phase = self._phase(remaining_rounds(self.game))
+        self._eval_weights = {key: phase_value(value, phase, 1.0 if key != "leader" else 0.5)
+                              for key, value in self._profile().get("eval_weight", {}).items()} or None
         k = len(roles)
         visits = [0] * k
         totals = [0.0] * k
