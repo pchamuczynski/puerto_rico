@@ -244,6 +244,8 @@ NEUTRAL_HEURISTICS = {
     "money_weight": 1.0,            # value of doubloons
     "production_weight": 1.0,       # value of the future production of a production building
     "search_role_weight": 0.0,      # levels 4-6: how much role_bias counts in the searched role choice
+    "search_builds": 0,             # levels 4-6: compare the N best buildings (and none) by simulation
+    "build_search_share": 0.3,      # ... with this share of the role-choice budget
     "eval_weight": {},              # levels 4-6: scale parts of the position estimate the search uses
                                     # (money, goods, stream, buildings, quarries; leader = weight of the best opponent, 0.5)
     # Optional: "opening_rounds" (default 4) and "final_rounds" (default 3.0) move the
@@ -330,6 +332,7 @@ class HeuristicAI(AbstractPlayer):
         self.epsilon = epsilon
         self.rng = rng or random.Random()
         self.forced_roles = []
+        self.forced_building = None   # (type or None,) : the next select_building must take it (simulations)
         self.label = label
         self.heuristics = heuristics if heuristics is not None else NEUTRAL_HEURISTICS
 
@@ -680,6 +683,9 @@ class HeuristicAI(AbstractPlayer):
         return max(roles, key=lambda role: self.role_score(role, rounds_left, mv))
 
     def select_building(self, buildings):
+        if self.forced_building is not None:
+            (forced,), self.forced_building = self.forced_building, None
+            return next((b for b in buildings if b.type == forced), None)
         if not buildings:
             return None
         if self._explore():
@@ -843,6 +849,96 @@ class SearchAI(HeuristicAI):
             rounds += 1
         return relative_value(clone, self.name, self._eval_weights)
 
+    def _set_eval_weights(self):
+        """eval_weight: how the search judges the simulated positions, for the current phase."""
+        phase = self._phase(remaining_rounds(self.game))
+        self._eval_weights = {key: phase_value(value, phase, 1.0 if key != "leader" else 0.5)
+                              for key, value in self._profile().get("eval_weight", {}).items()} or None
+
+    def _search(self, k, simulate, limit, time_budget=None):
+        """UCB1 over k options; simulate(i) plays option i out and returns its value."""
+        time_budget = self.time_budget if time_budget is None else time_budget
+        visits = [0] * k
+        totals = [0.0] * k
+        samples = []
+        start = time.perf_counter()
+        simulations = 0
+        display = getattr(self.game, "display", None)
+        while simulations < limit:
+            if display is not None:
+                display.pump()  # keep the window responsive while thinking
+            if simulations >= self.min_simulations * k and time.perf_counter() - start >= time_budget:
+                break
+            if simulations < k:
+                index = simulations
+            else:
+                mean = sum(samples) / len(samples)
+                spread = max(1.0, math.sqrt(sum((s - mean) ** 2 for s in samples) / len(samples)))
+                log_n = math.log(simulations)
+                index = max(range(k), key=lambda i: totals[i] / visits[i]
+                            + self.exploration * spread * math.sqrt(log_n / visits[i]))
+            value = simulate(index)
+            visits[index] += 1
+            totals[index] += value
+            samples.append(value)
+            simulations += 1
+        self.last_simulations = simulations
+        self.total_simulations = getattr(self, "total_simulations", 0) + simulations
+        self.decisions = getattr(self, "decisions", 0) + 1
+        return totals, visits
+
+    def _horizon(self):
+        horizon = self.horizon_rounds
+        if self.endgame_horizon and remaining_rounds(self.game) <= self.endgame_horizon:
+            horizon = 100  # play the game out to the end
+        limit = self.max_simulations
+        if horizon == 100 and self.endgame_max_simulations:
+            limit = self.endgame_max_simulations
+        return horizon, limit
+
+    def _policy_clone(self):
+        clone = clone_game(self.game, self.rng)
+        for name in clone.board.players:
+            policy = HeuristicAI(epsilon=self.rollout_epsilon, rng=self.rng, heuristics=self.heuristics)
+            policy.attach(clone, name)
+            policy.board = clone.board.players[name]
+            clone.players[name] = policy
+        return clone
+
+    def _simulate_build(self, choice, horizon):
+        """Play the rest of the Builder phase with my purchase forced, then the round and horizon."""
+        clone = self._policy_clone()
+        clone.players[self.name].forced_building = (choice,)
+        clone.resume_builder(clone.builder_index(self.name))
+        clone.play_round(clone.selector_index + 1)
+        rounds = 1
+        while not clone.game_over and rounds < horizon:
+            clone.play_round()
+            rounds += 1
+        return relative_value(clone, self.name, self._eval_weights)
+
+    def select_building(self, buildings):
+        """search_builds = N > 0: the N best buildings by the heuristic value, and building
+        nothing, are compared by simulation (build_search_share of the role budget)."""
+        profile = self._profile()
+        width = int(phase_value(profile.get("search_builds", 0), self._phase(remaining_rounds(self.game))
+                                if self.game is not None else "opening", 0)) if self.game is not None else 0
+        if width <= 0 or not buildings or self.forced_building is not None:
+            return super().select_building(buildings)
+        pb = self._me()
+        rounds_left, mv = self._context()
+        ranked = sorted(buildings.items(), key=lambda item: -(self.building_value(pb, item[0], rounds_left, mv)
+                                                               - max(0, item[1]) * mv))
+        options = [building.type for building, _ in ranked[:width]] + [None]
+        horizon, limit = self._horizon()
+        share = profile.get("build_search_share", 0.3)
+        self._set_eval_weights()
+        totals, visits = self._search(len(options), lambda i: self._simulate_build(options[i], horizon),
+                                      max(len(options) * self.min_simulations, int(limit * share)),
+                                      self.time_budget * share)
+        best = max(range(len(options)), key=lambda i: (totals[i] / visits[i], visits[i]))
+        return next((b for b in buildings if b.type == options[best]), None)
+
     def select_role(self, roles):
         if self.forced_roles:
             return self.forced_roles.pop(0)
@@ -857,38 +953,9 @@ class SearchAI(HeuristicAI):
         if horizon == 100 and self.endgame_max_simulations:
             limit = self.endgame_max_simulations
 
-        # eval_weight: how the search judges the simulated positions, for the current phase
-        phase = self._phase(remaining_rounds(self.game))
-        self._eval_weights = {key: phase_value(value, phase, 1.0 if key != "leader" else 0.5)
-                              for key, value in self._profile().get("eval_weight", {}).items()} or None
+        self._set_eval_weights()
+        totals, visits = self._search(len(roles), lambda index: self._simulate(index, horizon), limit)
         k = len(roles)
-        visits = [0] * k
-        totals = [0.0] * k
-        samples = []
-        start = time.perf_counter()
-        simulations = 0
-        display = getattr(self.game, "display", None)
-        while simulations < limit:
-            if display is not None:
-                display.pump()  # keep the window responsive while thinking
-            if simulations >= self.min_simulations * k and time.perf_counter() - start >= self.time_budget:
-                break
-            if simulations < k:
-                index = simulations
-            else:
-                mean = sum(samples) / len(samples)
-                spread = max(1.0, math.sqrt(sum((s - mean) ** 2 for s in samples) / len(samples)))
-                log_n = math.log(simulations)
-                index = max(range(k), key=lambda i: totals[i] / visits[i]
-                            + self.exploration * spread * math.sqrt(log_n / visits[i]))
-            value = self._simulate(index, horizon)
-            visits[index] += 1
-            totals[index] += value
-            samples.append(value)
-            simulations += 1
-        self.last_simulations = simulations
-        self.total_simulations = getattr(self, "total_simulations", 0) + simulations
-        self.decisions = getattr(self, "decisions", 0) + 1
         # search_role_weight > 0: the role preferences of the heuristics also count in the
         # real choice (otherwise they only steer the simulated play)
         rounds_left = remaining_rounds(self.game)

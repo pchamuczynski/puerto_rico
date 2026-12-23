@@ -1,12 +1,12 @@
 {
-  "batch": 49,
+  "batch": 50,
   "games": 80,
-  "first_seed": 10640,
+  "first_seed": 10720,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v40.json,tools/heuristics/v42.json,tools/heuristics/v44.json",
+  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v45.json,tools/heuristics/v46.json,tools/heuristics/v47.json",
   "parallel_jobs": 20,
   "sim_scale": 1,
   "reference": "v29",
-  "note": "series 3, duplicate deals from now on: league v29 / v40 money x1.25 / v42 money x1.25 + average opponent / v44 goods x1.3",
+  "note": "series 3, duplicate deals: league v29 / searched building choice: v45 every phase, v46 after the opening, v47 final rounds",
   "duplicate": true
 }

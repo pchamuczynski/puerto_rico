@@ -325,38 +325,53 @@ class Game:
     
     def __play_builder(self, turn_order):
         for index, player_name in enumerate(turn_order):
-            update_board_view(self.board, self.display)
-            player_board = self.board.players[player_name]
-            
-            discount = 0
-            if index == 0:
-                discount = 1
-                
-            price_function = lambda building, discount, querries: building.cost - min(querries, building.max_discount) - discount
-            active_quarries = player_board.active_quarries()
+            self._builder_turn(turn_order, index, player_name)
 
-            temp_buildings = [building for building, count in self.board.city.available_buildings.items() if count > 0]                
-            temp_buildings = [building for building in temp_buildings if building.spaces_occupied <= player_board.free_building_spaces()]
-            temp_buildings = [building for building in temp_buildings if building not in player_board.buildings]
-            temp_buildings = [building for building in temp_buildings if price_function(building, discount, active_quarries) <= player_board.money]
+    def resume_builder(self, from_index):
+        """Finish a Builder phase from turn from_index (AI simulations cloned mid-phase)."""
+        selector = self.turn_order[self.selector_index]
+        start = self.turn_order.index(selector)
+        turn_order = self.turn_order[start:] + self.turn_order[:start]
+        for index in range(from_index, len(turn_order)):
+            self._builder_turn(turn_order, index, turn_order[index])
+
+    def builder_index(self, player_name):
+        """Position of a player in the current Builder phase (0 = the builder)."""
+        selector = self.turn_order[self.selector_index]
+        return (self.turn_order.index(player_name) - self.turn_order.index(selector)) % len(self.turn_order)
+
+    def _builder_turn(self, turn_order, index, player_name):
+        update_board_view(self.board, self.display)
+        player_board = self.board.players[player_name]
+        
+        discount = 0
+        if index == 0:
+            discount = 1
             
-            available_buildings = {building : price_function(building, discount, active_quarries) for building in temp_buildings}
-            selected_building = self.players[player_name].select_building(available_buildings)
-            if selected_building != None:
-                self.board.city.available_buildings[selected_building] -= 1
-                self.board.players[player_name].money -= available_buildings[selected_building]
-                self.board.players[player_name].buildings[selected_building] = 0
-                self._log(f"  {player_name} builds {nice(selected_building.type)} for {available_buildings[selected_building]}")
-                if player_board.active(Building.BuildingType.UNIVERSITY) and self.board.city.total_workers > 0:
-                    # the free colonist comes from the supply and joins the player's colonists
-                    self.board.players[player_name].buildings[selected_building] = 1
-                    self.board.players[player_name].workers += 1
-                    self.board.city.total_workers -= 1
-                if player_board.free_building_spaces() == 0:
-                    self.game_over = True
-                    self.game_over_condition = "end of building spaces"
-                
-            
+        price_function = lambda building, discount, querries: building.cost - min(querries, building.max_discount) - discount
+        active_quarries = player_board.active_quarries()
+
+        temp_buildings = [building for building, count in self.board.city.available_buildings.items() if count > 0]                
+        temp_buildings = [building for building in temp_buildings if building.spaces_occupied <= player_board.free_building_spaces()]
+        temp_buildings = [building for building in temp_buildings if building not in player_board.buildings]
+        temp_buildings = [building for building in temp_buildings if price_function(building, discount, active_quarries) <= player_board.money]
+        
+        available_buildings = {building : price_function(building, discount, active_quarries) for building in temp_buildings}
+        selected_building = self.players[player_name].select_building(available_buildings)
+        if selected_building != None:
+            self.board.city.available_buildings[selected_building] -= 1
+            self.board.players[player_name].money -= available_buildings[selected_building]
+            self.board.players[player_name].buildings[selected_building] = 0
+            self._log(f"  {player_name} builds {nice(selected_building.type)} for {available_buildings[selected_building]}")
+            if player_board.active(Building.BuildingType.UNIVERSITY) and self.board.city.total_workers > 0:
+                # the free colonist comes from the supply and joins the player's colonists
+                self.board.players[player_name].buildings[selected_building] = 1
+                self.board.players[player_name].workers += 1
+                self.board.city.total_workers -= 1
+            if player_board.free_building_spaces() == 0:
+                self.game_over = True
+                self.game_over_condition = "end of building spaces"
+
     def __play_prospector(self, turn_order):
         player_name = turn_order[0]
         self.board.players[player_name].money += 1
