@@ -1,12 +1,12 @@
 {
-  "batch": 57,
+  "batch": 58,
   "games": 80,
-  "first_seed": 11280,
+  "first_seed": 11360,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v51.json,tools/heuristics/v57.json,tools/heuristics/v59.json,tools/heuristics/v60.json",
+  "heuristics": "tools/heuristics/v51.json,tools/heuristics/v57.json,tools/heuristics/v59.json,tools/heuristics/v61.json",
   "parallel_jobs": 20,
   "sim_scale": 1,
   "reference": "v51",
-  "note": "series 3, duplicate deals: league v51 (20%) / v57 opponents 30 self 5 / v59 40/10 / v60 30/15",
+  "note": "series 3, duplicate deals: league v51 / v57 opponents 30 self 5 / v59 40/10 / v61 50/10",
   "duplicate": true
 }
