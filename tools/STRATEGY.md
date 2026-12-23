@@ -315,3 +315,7 @@ are good against many replies.
 | 55 | 80 (dup) | v51 v53 v57 v58 | v57 (33.5%) | v57 +9.6 (+1.2), v53 -0.4 (-0.1), v58 -5.0 (-0.7) | v57 (opponents 30%, self 5%) +0.89 VP; v58 (opponents 20%, self 0%) -0.06 VP; v53 (30% for all) over 240 games = v51 (+2.9, +0.22 VP): dropped. Next: v59 40/10, v60 30/15 |
 | 56 | 80 (dup) | v51 v57 v59 v60 | v60 (31.2%) | v60 +12.5 (+1.6), v59 +8.8 (+1.2), v57 +3.8 (+0.5) | all three beat v51 on VP (+1.77, +1.30, +1.23). v57 over 160: +6.7 (+1.3), +1.06 VP (z +2.0). Same lineup again |
 | 57 | 80 (dup) | v51 v57 v59 v60 | v59 (33.3%) | v59 +11.9 (+1.5), v57 +2.5 (+0.4), v60 -0.2 (-0.0) | over 55-57: v59 (40/10) 160 games +10.3 (z +1.9), +1.21 VP (z +2.4); v57 240 games +5.3 (+1.3); v60 160 +6.1 (+1.2): dropped. Next: v61 50/10 |
+| 58 | 80 (dup) | v51 v57 v59 v61 | v59 (30.8%) | v59 +17.3 (+2.5), v57 +16.7 (+2.5), v61 +11.9 (+1.8) | **v59 promoted** (over v51 in batches 55-58, 240 games: +12.6 points, z +3.0, +1.41 VP, z +3.4): in the simulated games the opponents make a random move 40% of the time, the bot itself 10%. Reference from batch 59: v59. Next: v61 50/10, v62 without searched role rules, v63 final phase = last 4 rounds |
+
+| batch | games | versions (reference v59) | winner (win %) | win % - v59 (z) | note |
+|---|---|---|---|---|---|
