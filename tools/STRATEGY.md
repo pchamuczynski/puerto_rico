@@ -290,3 +290,4 @@ because it is never bought, even at +2.5):
 
 | batch | games | versions | winner (win %) | win % - v29 (z) | note |
 |---|---|---|---|---|---|
+| 41 | 80 | v29 v30 v31 v32 | v30 (33.5%) | v30 +6.7 (+0.8), v32 +1.7 (+0.2), v31 -15.8 (-2.5) | v31 bought twice the Hospices and lost 2.2 VP: dropped. v32's Harbor/Wharf rules ignored: dropped. New: v33 (no Hospice), v34 (final phase = last 4 rounds) |
