@@ -1,7 +1,7 @@
 {
-  "batch": 38,
+  "batch": 39,
   "games": 50,
-  "first_seed": 2850,
+  "first_seed": 2900,
   "levels": "6,6,6,6",
   "heuristics": "tools/heuristics/v29.json,tools/heuristics/v16.json,tools/heuristics/v29.json,tools/heuristics/v16.json",
   "parallel_jobs": 13,
