@@ -273,3 +273,20 @@ choice, and only in the final rounds (in every phase, on top of the building pla
 building rules must beat the bot's production value to show at all (sugar mills never did, even at -2.5).
 Still in v29 but ignored when last checked (inherited from v16): indigo-seat quarry +0.9, Small Indigo Plant -0.3,
 Large Indigo Plant in the middle game -0.3; Wharf +0.6 is weak. Candidates for removal in a next round.
+
+## Series 3 (batches 41-65, 2000 World Champion games, engine with the Hospice/University fix)
+
+Hospice and University did not count their free colonist before `bfe797b` (San Juan went negative and the
+colonist vanished at the next Mayor), so every earlier result undervalued them. Series 3 replays the tournament
+on the fixed engine: batches of 80 games (20 jobs), four-way leagues against the champion v29, promotion at
+z >= 2 over at least 160 paired games, the last 400 games a two-seats-each confirmation.
+
+First challengers (all their new rules checked with rulecheck at level 3 first; University was dropped
+because it is never bought, even at +2.5):
+- v30: v29 without the rules ignored at World Champion level (indigo-seat quarry, Small Indigo Plant, middle-game
+  Large Indigo Plant, Wharf) and without the Hospice penalty.
+- v31: v30 + Hospice in the middle game.
+- v32: v30 + middle-game shipping (Harbor, Wharf, Captain weight 1.25).
+
+| batch | games | versions | winner (win %) | win % - v29 (z) | note |
+|---|---|---|---|---|---|

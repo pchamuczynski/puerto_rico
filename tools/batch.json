@@ -1,11 +1,11 @@
 {
-  "batch": 40,
-  "games": 50,
-  "first_seed": 2950,
+  "batch": 41,
+  "games": 80,
+  "first_seed": 10000,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v16.json,tools/heuristics/v29.json,tools/heuristics/v16.json",
-  "parallel_jobs": 13,
+  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v30.json,tools/heuristics/v31.json,tools/heuristics/v32.json",
+  "parallel_jobs": 20,
   "sim_scale": 1,
-  "reference": "v16",
-  "note": "series 2 confirmation (batches 31-40, 500 games): v29 vs champion v16, two seats each"
+  "reference": "v29",
+  "note": "series 3 (batches 41-65, 2000 games, fixed Hospice/University engine): league v29 / v30 cleanup / v31 Hospice / v32 middle-game shipping"
 }
