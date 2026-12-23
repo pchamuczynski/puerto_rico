@@ -1,13 +1,5 @@
 {
-  "name": "v15",
-  "comment": "Shipped strategy of the bots = v15. Confirmed in self-play at World Champion level: 59.6% +-2.9 win share against the neutral v1 over 250 four-player games (z +3.3), +1.01 VP per player; 60.4% over 800 level-4 games. See tools/STRATEGY.md. v3 made phase-aware, from tools/results/phases.md (600 World Champion games, batches 1-12). Opening: production of the valuable crops, quarries, Small Market. Middle game: Guild Hall / Fortress / Wharf, Large Market, sell coffee and tobacco. Final rounds: finish a large building; no more Craftsman or Prospector for little gain.",
-  "heuristics": [
-    "1. Opening (rounds 1-4): take a quarry, buy a Small Market and a Tobacco Storage or Coffee Roaster; avoid the Large Indigo Plant and indigo plantations.",
-    "2. Middle game: buy a Guild Hall, Fortress or Large Market; value doubloons higher, so the bot can afford them.",
-    "3. Middle game: skip the Hacienda; sell coffee and tobacco (follows from the production buildings above).",
-    "4. Final rounds: buy and man a large building; no new Tobacco Storage or Hacienda.",
-    "5. Final rounds: take Builder more often (role preferences only steer the simulations of levels 4-6; v19 tests making them count in the real choice)."
-  ],
+  "name": "v29",
   "large_building_weight": {
     "middle": 1.6,
     "final": 1.5
@@ -40,17 +32,17 @@
       "opening": 1.2
     },
     "LARGE_MARKET": {
-      "middle": 0.8
+      "opening": 0.3,
+      "middle": 0.8,
+      "final": -0.8
     },
     "TOBACCO_STORAGE": {
-      "opening": 0.8,
-      "middle": 0.0,
-      "final": -0.3
+      "opening": 0.8
     },
     "COFFEE_ROASTER": {
       "opening": 0.8,
       "middle": 0.3,
-      "final": 0.0
+      "final": -1.0
     },
     "LARGE_INDIGO_PLANT": {
       "opening": -0.6
@@ -59,11 +51,18 @@
       "middle": 0.6
     },
     "HACIENDA": -0.7,
-    "CONSTRUCTION_HUT": -0.6,
+    "CONSTRUCTION_HUT": {
+      "opening": -0.6,
+      "middle": -0.6,
+      "final": -2.0
+    },
     "HOSPICE": {
       "middle": -0.3
     },
-    "LARGE_WAREHOUSE": -0.3
+    "LARGE_WAREHOUSE": -0.3,
+    "FACTORY": {
+      "middle": 1.0
+    }
   },
   "plantation_bias": {
     "QUARRY": {
@@ -74,21 +73,91 @@
     },
     "TOBACCO": {
       "opening": 0.2
+    },
+    "SUGAR": {
+      "middle": -0.5
     }
   },
   "role_bias": {
-    "TRADER": {
-      "opening": 0.2,
-      "middle": 0.2
-    },
     "CRAFTSMAN": {
-      "final": -0.3
+      "final": -0.6
     },
     "PROSPECTOR": {
-      "final": -0.3
+      "final": -0.6
     },
     "BUILDER": {
-      "final": 0.3
+      "final": 0.6
+    },
+    "CAPTAIN": {
+      "final": 0.6
     }
+  },
+  "comment": "Shipped strategy of the bots = v29 (series 2, batches 21-40). Confirmed at World Champion level: 53.9% +-2.1 win share against v16 over 500 four-player games (z +1.8), +0.73 +-0.21 VP per player (z +3.5); v16 beat the previous champion v15 by +11.9 points (z +2.8, 250 games). Every rule listed below is followed in play (tools/rulecheck.py). See tools/STRATEGY.md.",
+  "heuristics": [
+    "1. Opening, indigo seats (1-2): buy a Small Market first (or a Large Market), never a Large Indigo Plant, no more indigo plantations (future production counts half in the opening).",
+    "2. Opening, corn seats (3-4): no Large Indigo Plant either; a Small Market or Tobacco Storage when one is left.",
+    "3. Opening, all seats: take a quarry; Tobacco Storage or Coffee Roaster when affordable.",
+    "4. Middle game: Factory, Guild Hall, Fortress or Large Market; fewer sugar plantations; no Hacienda.",
+    "5. Final rounds: buy and man a large building; no new production building, Coffee Roaster, Large Market or Construction Hut (production counts half).",
+    "6. Final rounds: the role preferences count in the real (searched) role choice: Captain and Builder over Craftsman and Prospector."
+  ],
+  "by_start": {
+    "INDIGO": {
+      "building_bias": {
+        "SMALL_MARKET": {
+          "opening": 2.0
+        },
+        "LARGE_INDIGO_PLANT": {
+          "opening": -3.0,
+          "middle": -0.3
+        },
+        "SMALL_INDIGO_PLANT": {
+          "opening": -0.3
+        }
+      },
+      "plantation_bias": {
+        "QUARRY": {
+          "opening": 0.9
+        },
+        "INDIGO": {
+          "opening": -0.6
+        },
+        "TOBACCO": {
+          "opening": 0.2
+        }
+      },
+      "role_bias": {
+        "PROSPECTOR": {
+          "final": -0.6
+        }
+      },
+      "production_weight": {
+        "opening": 0.5,
+        "final": 0.5
+      }
+    },
+    "CORN": {
+      "building_bias": {
+        "TOBACCO_STORAGE": {
+          "opening": 1.1
+        },
+        "SMALL_MARKET": {
+          "opening": 1.4
+        },
+        "LARGE_INDIGO_PLANT": {
+          "opening": -3.0
+        }
+      },
+      "production_weight": {
+        "opening": 0.5,
+        "final": 0.5
+      }
+    }
+  },
+  "production_weight": {
+    "final": 0.5
+  },
+  "search_role_weight": {
+    "final": 1.5
   }
 }

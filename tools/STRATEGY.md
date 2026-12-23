@@ -251,3 +251,25 @@ rule has shown in play at World Champion level) against v16.
 | 38 | 50 | 66.0% | +1.68 | 55.4% +- 2.4 (even = 50%, z = +2.3) | |
 | 39 | 50 | 48.7% | +1.05 | 54.7% +- 2.2 (even = 50%, z = +2.1) | |
 | 40 | 50 | 47.0% | +0.71 | 53.9% +- 2.1 (even = 50%, z = +1.8) | |
+
+## Result of series 2 (batches 21-40, 1000 World Champion games): v29, shipped in heuristics.json
+
+Confirmation (batches 31-40, two seats each): v29 against v16 won **53.9% +-2.1** of the seats (z +1.8) and scored
+**+0.73 +-0.21 VP** per player (z +3.5); v16 itself had beaten v15 by +11.9 points (z +2.8, 250 games).
+The win share just misses the z >= 2 rule, the VP margin is clear; v29 is shipped, v16 is the fallback.
+Indigo seats: v29 24.0% vs v16 20.4%, corn seats 29.9% vs 25.7%.
+
+What each phase does now (every rule below shows in play, `tools/results/rulecheck-v29.md`, 500 games):
+1. **Opening, indigo seats:** Small Market first (0.96 vs 0.07 for v15), never a Large Indigo Plant, no more indigo plantations.
+2. **Opening, corn seats:** no Large Indigo Plant either (0.00 vs 0.93 for v16); Small Market or Tobacco Storage when one is left.
+3. **Opening, all seats:** a quarry; Tobacco Storage or Coffee Roaster.
+4. **Middle game:** Factory (0.11 vs 0.05), Guild Hall, Fortress, Large Market; fewer sugar plantations (0.82 vs 0.99); no Hacienda.
+5. **Final rounds:** a manned large building; no new production building, Coffee Roaster, Large Market (0.01 vs 0.10) or Construction Hut (0.00 vs 0.13).
+6. **Final rounds, roles** (searched choice, search_role_weight 1.5): Captain 0.77 vs 0.49, Builder 0.63 vs 0.42,
+   Craftsman 0.20 vs 0.44, Prospector 0.16 vs 0.46.
+
+Lessons: the seat-aware opening was the big step (v16); role rules only work when they count in the searched
+choice, and only in the final rounds (in every phase, on top of the building plan, they lost VP: v24, v26);
+building rules must beat the bot's production value to show at all (sugar mills never did, even at -2.5).
+Still in v29 but ignored when last checked (inherited from v16): indigo-seat quarry +0.9, Small Indigo Plant -0.3,
+Large Indigo Plant in the middle game -0.3; Wharf +0.6 is weak. Candidates for removal in a next round.

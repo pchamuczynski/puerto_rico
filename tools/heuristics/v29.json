@@ -94,13 +94,12 @@
   },
   "comment": "Final candidate of series 2: v28 without the rule 'no Tobacco Storage in the final rounds' (ignored at World Champion level in batches 27-30). Seat-aware openings, building plan per phase, role rules in the final rounds only.",
   "heuristics": [
-    "Opening, indigo start: Small Market and a quarry first, no Large Indigo Plant, fewer Prospectors.",
-    "Opening, corn start: Small Market or Tobacco Storage first; Mayor early.",
-    "Middle and final rounds: as v15.",
-    "Middle: Factory, Fortress and Guild Hall; no sugar plantations.",
-    "Final: no new production buildings or Large Market (production counts half); Fortress / Guild Hall.",
-    "Opening, corn seats: no Large Indigo Plant either.",
-    "Final rounds only (search_role_weight 1.5): Builder and Captain over Craftsman and Prospector."
+    "1. Opening, indigo seats (1-2): buy a Small Market first (or a Large Market), never a Large Indigo Plant, no more indigo plantations (future production counts half in the opening).",
+    "2. Opening, corn seats (3-4): no Large Indigo Plant either; a Small Market or Tobacco Storage when one is left.",
+    "3. Opening, all seats: take a quarry; Tobacco Storage or Coffee Roaster when affordable.",
+    "4. Middle game: Factory, Guild Hall, Fortress or Large Market; fewer sugar plantations; no Hacienda.",
+    "5. Final rounds: buy and man a large building; no new production building, Coffee Roaster, Large Market or Construction Hut (production counts half).",
+    "6. Final rounds: the role preferences count in the real (searched) role choice: Captain and Builder over Craftsman and Prospector."
   ],
   "by_start": {
     "INDIGO": {
