@@ -61,9 +61,11 @@ def instrument(player, log):
 
 
 def play_one(job):
-    seed, levels, heuristics, sim_scale = job
-    random.seed(seed)
+    seed, levels, heuristics, sim_scale, duplicate = job
     seats = list(zip(levels, heuristics))
+    # duplicate deals: each group of len(seats) consecutive seeds gets the same plantation deck,
+    # with the versions rotated through all the seats (less luck in the comparison)
+    random.seed(seed - seed % len(seats) if duplicate else seed)
     shift = seed % len(seats) if len(set((lv, h["name"]) for lv, h in seats)) > 1 else 0
     seats = seats[shift:] + seats[:shift]
     seat_levels = [lv for lv, _ in seats]
@@ -82,7 +84,7 @@ def play_one(job):
     game = Game(players)
     start = time.time()
     rounds, scores = game.play(verbose=False)
-    result = {"seed": seed, "levels": seat_levels, "rounds": rounds, "secs": round(time.time() - start, 1),
+    result = {"seed": seed, "duplicate": duplicate, "levels": seat_levels, "rounds": rounds, "secs": round(time.time() - start, 1),
               "end": game.game_over_condition, "players": {}}
     for seat, name in enumerate(names):
         pb = game.board.players[name]
@@ -110,6 +112,8 @@ def main():
                         help="parallel games (default: all cores but two)")
     parser.add_argument("--sim-scale", type=float, default=1.0,
                         help="multiply the simulations of levels 4-5 (e.g. 0.1 for a quick test)")
+    parser.add_argument("--duplicate", action="store_true",
+                        help="duplicate deals: every group of N consecutive seeds (N = seats) shares a deck")
     parser.add_argument("--out", default="games.jsonl")
     args = parser.parse_args()
 
@@ -122,7 +126,7 @@ def main():
     if len(files) != len(levels):
         parser.error("give one heuristics file, or one per seat")
     heuristics = [load_heuristics(f) for f in files]
-    jobs = [(seed, levels, heuristics, args.sim_scale)
+    jobs = [(seed, levels, heuristics, args.sim_scale, args.duplicate)
             for seed in range(args.start_seed, args.start_seed + args.games)]
     start = time.time()
     with Pool(args.workers) as pool, open(args.out, "a") as out:

@@ -52,6 +52,7 @@ jobs:
       levels: ${{ steps.plan.outputs.levels }}
       heuristics: ${{ steps.plan.outputs.heuristics }}
       sim_scale: ${{ steps.plan.outputs.sim_scale }}
+      duplicate: ${{ steps.plan.outputs.duplicate }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
@@ -86,6 +87,7 @@ jobs:
           print(f"levels={levels}")
           print(f"heuristics={heuristics}")
           print(f"sim_scale={sim_scale}")
+          print("duplicate=" + ("--duplicate" if str(config.get("duplicate", "")).lower() in ("1", "true") else ""))
           PY
 
   play:
@@ -107,13 +109,14 @@ jobs:
           LEVELS: ${{ needs.plan.outputs.levels }}
           HEURISTICS: ${{ needs.plan.outputs.heuristics }}
           SIM_SCALE: ${{ needs.plan.outputs.sim_scale }}
+          DUPLICATE: ${{ needs.plan.outputs.duplicate }}
           GAMES: ${{ matrix.shard.games }}
           START: ${{ matrix.shard.start }}
           INDEX: ${{ matrix.shard.index }}
         run: |
           nproc; lscpu | grep -E "Model name|Thread|Core" || true
           python3 tools/selfplay.py --games "$GAMES" --start-seed "$START" --levels "$LEVELS" \
-            --heuristics "$HEURISTICS" --sim-scale "$SIM_SCALE" --workers "$(nproc)" --out "games-$INDEX.jsonl"
+            --heuristics "$HEURISTICS" --sim-scale "$SIM_SCALE" $DUPLICATE --workers "$(nproc)" --out "games-$INDEX.jsonl"
       - uses: actions/upload-artifact@v4
         with:
           name: games-${{ matrix.shard.index }}
