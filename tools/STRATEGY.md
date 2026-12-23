@@ -320,3 +320,9 @@ are good against many replies.
 | batch | games | versions (reference v59) | winner (win %) | win % - v59 (z) | note |
 |---|---|---|---|---|---|
 | 59 | 80 (dup) | v59 v61 v62 v63 | v61 (28.1%) | v61 +3.8 (+0.5), v63 +0.6 (+0.1), v62 -1.9 (-0.3) | all even with v59; v61 (50/10) over 160 games -0.8, +0.13 VP. Same lineup for the last exploration batch |
+| 60 | 80 (dup) | v59 v61 v62 v63 | v62 (34.4%) | v62 +1.2 (+0.1), v63 -14.4 (-1.9), v61 -19.4 (-2.8) | over 59-60 (160 games): v62 -0.3, +0.39 VP (the searched final-round role rules neither help nor hurt: kept); v63 -6.9 (-1.3); v61 -7.8 (-1.5). v59 stays champion |
+
+Confirmation (batches 61-65, 400 games, duplicate deals): v59 against v29, two seats each.
+
+| batch | games | v59 win share (batch) | v59 VP margin (batch) | v59 win share (pooled) | note |
+|---|---|---|---|---|---|
