@@ -326,3 +326,4 @@ Confirmation (batches 61-65, 400 games, duplicate deals): v59 against v29, two s
 
 | batch | games | v59 win share (batch) | v59 VP margin (batch) | v59 win share (pooled) | note |
 |---|---|---|---|---|---|
+| 61 | 80 | 79.2% | +4.71 | 79.2% +- 4.3 (even = 50%, z = +6.8) | |
