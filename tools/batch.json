@@ -1,12 +1,12 @@
 {
-  "batch": 51,
+  "batch": 52,
   "games": 80,
-  "first_seed": 10800,
+  "first_seed": 10880,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v48.json,tools/heuristics/v49.json,tools/heuristics/v50.json",
+  "heuristics": "tools/heuristics/v29.json,tools/heuristics/v50.json,tools/heuristics/v51.json,tools/heuristics/v52.json",
   "parallel_jobs": 20,
   "sim_scale": 1,
   "reference": "v29",
-  "note": "series 3, duplicate deals: league v29 / search settings on v30: v48 exploration x0.5, v49 exploration x2, v50 random moves 10% in the rollouts",
+  "note": "series 3, duplicate deals: league v29 / random rollout moves: v50 10%, v51 20%, v52 5%",
   "duplicate": true
 }
