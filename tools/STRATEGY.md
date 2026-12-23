@@ -319,3 +319,4 @@ are good against many replies.
 
 | batch | games | versions (reference v59) | winner (win %) | win % - v59 (z) | note |
 |---|---|---|---|---|---|
+| 59 | 80 (dup) | v59 v61 v62 v63 | v61 (28.1%) | v61 +3.8 (+0.5), v63 +0.6 (+0.1), v62 -1.9 (-0.3) | all even with v59; v61 (50/10) over 160 games -0.8, +0.13 VP. Same lineup for the last exploration batch |
