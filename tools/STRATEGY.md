@@ -301,3 +301,12 @@ because it is never bought, even at +2.5):
 | 49 | 80 (dup) | v29 v40 v42 v44 | v29 (34.8%) | v42 -12.3 (-1.6), v44 -13.1 (-1.7), v40 -13.8 (-1.8) | eval weights do not help: v40 over 320 games -1.7 (-0.4), +0.04 VP; v42 over 240 +0.9, 0.00 VP; v44 (goods) -1.3 VP. All dropped. Next: the search also chooses the buildings (search_builds, new; at level 4 it buys Hacienda/Hut/Hospice more, Small Market less, VP even over 96 games): v45 every phase, v46 after the opening, v47 final rounds |
 | 50 | 80 (dup) | v29 v45 v46 v47 | v29 (27.5%) | v46 -1.2 (-0.2), v45 -4.4 (-0.6), v47 -4.4 (-0.6) | searched buildings change the purchases (v45: Small Market 0.26 vs 0.53, Hacienda 0.64 vs 0.46) but not the result (-0.3 to -0.6 VP): dropped. Next: search settings (same number of simulations): v48 exploration x0.5, v49 x2, v50 10% random rollout moves |
 | 51 | 80 (dup) | v29 v48 v49 v50 | v50 (35.8%) | v50 +15.2 (+2.0), v48 +4.0 (+0.5), v49 -1.7 (-0.3) | first clear signal: v50 (10% random moves in the simulated games) +2.17 VP (z +2.9). Exploration x0.5 -0.57 VP, x2 -1.43 VP: dropped. Next: v51 20%, v52 5% |
+| 52 | 80 (dup) | v29 v50 v51 v52 | v51 (41.7%) | v51 +33.1 (+4.9), v50 +21.9 (+3.4), v52 +10.8 (+1.9) | VP over v29: 20% random rollout moves +4.45, 10% +3.59, 5% +2.31 - more is better so far. **v50 promoted** (160 games: +18.5 points, z +3.7, +2.88 VP); reference from batch 53: v50. Next: v51 20%, v53 30%, v54 45% |
+
+Why random rollout moves help: the search judges each role by simulated games in which every player follows the
+heuristic policy. With no randomness those games are nearly deterministic, so the search optimises against one
+predicted line of play and over-trusts it; random moves spread the simulated futures and favour choices that
+are good against many replies.
+
+| batch | games | versions (reference v50) | winner (win %) | win % - v50 (z) | note |
+|---|---|---|---|---|---|
