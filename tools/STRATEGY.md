@@ -242,3 +242,4 @@ rule has shown in play at World Champion level) against v16.
 | batch | games | v29 win share | v29 VP margin | pooled | note |
 |---|---|---|---|---|---|
 | 31 | 50 | 53.0% | +0.29 | 53.0% +- 6.8 (even = 50%, z = +0.4) | |
+| 32 | 50 | 48.0% | +0.69 | 50.5% +- 4.7 (even = 50%, z = +0.1) | |
