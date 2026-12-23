@@ -248,6 +248,7 @@ NEUTRAL_HEURISTICS = {
     "build_search_share": 0.3,      # ... with this share of the role-choice budget
     "exploration_scale": 1.0,       # levels 4-6: multiplies the UCB exploration of the search
     "rollout_epsilon": 0.0,         # levels 4-6: chance of a random move in the simulated games
+                                    # ("rollout_epsilon_self": a different chance for the bot's own moves)
     "eval_weight": {},              # levels 4-6: scale parts of the position estimate the search uses
                                     # (money, goods, stream, buildings, quarries; leader = weight of the best opponent, 0.5)
     # Optional: "opening_rounds" (default 4) and "final_rounds" (default 3.0) move the
@@ -839,7 +840,7 @@ class SearchAI(HeuristicAI):
     def _simulate(self, role_index, horizon):
         clone = clone_game(self.game, self.rng)
         for name in clone.board.players:
-            policy = HeuristicAI(epsilon=self.rollout_epsilon, rng=self.rng, heuristics=self.heuristics)
+            policy = HeuristicAI(epsilon=self._rollout_epsilon(name), rng=self.rng, heuristics=self.heuristics)
             policy.attach(clone, name)
             policy.board = clone.board.players[name]
             clone.players[name] = policy
@@ -850,6 +851,12 @@ class SearchAI(HeuristicAI):
             clone.play_round()
             rounds += 1
         return relative_value(clone, self.name, self._eval_weights)
+
+    def _rollout_epsilon(self, name):
+        """Random-move chance in the simulated games: rollout_epsilon_self for my own moves, if set."""
+        if name == self.name and "rollout_epsilon_self" in self.heuristics:
+            return self.heuristics["rollout_epsilon_self"]
+        return self.rollout_epsilon
 
     def _set_eval_weights(self):
         """eval_weight: how the search judges the simulated positions, for the current phase."""
@@ -901,7 +908,7 @@ class SearchAI(HeuristicAI):
     def _policy_clone(self):
         clone = clone_game(self.game, self.rng)
         for name in clone.board.players:
-            policy = HeuristicAI(epsilon=self.rollout_epsilon, rng=self.rng, heuristics=self.heuristics)
+            policy = HeuristicAI(epsilon=self._rollout_epsilon(name), rng=self.rng, heuristics=self.heuristics)
             policy.attach(clone, name)
             policy.board = clone.board.players[name]
             clone.players[name] = policy

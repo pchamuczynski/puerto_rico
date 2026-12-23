@@ -311,3 +311,4 @@ are good against many replies.
 | batch | games | versions (reference v50) | winner (win %) | win % - v50 (z) | note |
 |---|---|---|---|---|---|
 | 53 | 80 (dup) | v50 v51 v53 v54 | v53 (31.7%) | v53 (30%) +15.6 (+2.2), v51 (20%) +14.4 (+2.0), v54 (45%) +5.8 (+0.9) | VP over v50: 30% +2.48, 20% +1.95, 45% +1.40: the best amount is 20-30%. **v51 promoted** (over v50 in batches 52-53, 160 games: +12.8 points, z +2.2, +1.41 VP); reference from batch 54: v51. Next: v53 30%, v55 = v51 + searched builds after the opening, v56 = v51 + exploration x0.5 |
+| 54 | 80 (dup) | v51 v53 v55 v56 | v53 (30.1%) | v53 +7.9 (+1.0), v56 +2.9 (+0.4), v55 +0.4 (+0.1) | v53 (30%) over v51 in 160 games: +4.6 (+0.8), +0.71 VP - not yet. Searched builds (v55) and exploration x0.5 (v56) even again: dropped. Next: randomness only for the opponents (rollout_epsilon_self, new): v57 opponents 30% / self 5%, v58 opponents 20% / self 0% |
