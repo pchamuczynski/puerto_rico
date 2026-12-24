@@ -9,6 +9,7 @@ Seats are rotated by seed when the levels differ. Game i uses seed
 --start-seed + i, so runs split over several machines can be merged.
 """
 import argparse
+import gzip
 import json
 import os
 import random
@@ -60,8 +61,42 @@ def instrument(player, log):
     player.select_plantation, player.select_crop_to_sale = plantation, sale
 
 
+def record(player, decisions):
+    """Neural-network training data: the board snapshot before every role, building and
+    plantation choice, the legal options and the choice (plus the search values of a role)."""
+    from nnstate import snapshot
+    select_role, select_building, select_plantation = player.select_role, player.select_building, player.select_plantation
+
+    def role(roles):
+        state = snapshot(player.game, player.name)
+        player.last_search = None
+        choice = select_role(roles)
+        entry = {"kind": "role", "state": state, "options": [r.type.name for r in roles], "choice": choice.type.name}
+        if getattr(player, "last_search", None):
+            entry.update(values=player.last_search["values"], visits=player.last_search["visits"])
+        decisions.append(entry)
+        return choice
+
+    def building(buildings):
+        state = snapshot(player.game, player.name)
+        choice = select_building(buildings)
+        decisions.append({"kind": "build", "state": state,
+                          "options": [[b.type.name, price] for b, price in buildings.items()],
+                          "choice": choice.type.name if choice is not None else None})
+        return choice
+
+    def plantation(plantations):
+        state = snapshot(player.game, player.name)
+        choice = select_plantation(plantations)
+        decisions.append({"kind": "plant", "state": state, "options": [p.name for p in plantations],
+                          "choice": choice.name if choice is not None else None})
+        return choice
+
+    player.select_role, player.select_building, player.select_plantation = role, building, plantation
+
+
 def play_one(job):
-    seed, levels, heuristics, sim_scale, duplicate = job
+    seed, levels, heuristics, sim_scale, duplicate, recording = job
     seats = list(zip(levels, heuristics))
     # duplicate deals: each group of len(seats) consecutive seeds gets the same plantation deck,
     # with the versions rotated through all the seats (less luck in the comparison)
@@ -80,12 +115,20 @@ def play_one(job):
                                   heuristics=rules)
         logs[name] = {"roles": [], "builds": [], "plants": [], "sales": []}
         instrument(players[name], logs[name])
+        if recording:
+            logs[name]["decisions"] = []
+            record(players[name], logs[name]["decisions"])
 
     game = Game(players)
     start = time.time()
     rounds, scores = game.play(verbose=False)
     result = {"seed": seed, "duplicate": duplicate, "levels": seat_levels, "rounds": rounds, "secs": round(time.time() - start, 1),
               "end": game.game_over_condition, "players": {}}
+    records = None
+    if recording:
+        records = {"seed": seed, "final": scores, "rounds": rounds,
+                   "players": {name: {"seat": seat, "level": seat_levels[seat], "version": seats[seat][1]["name"],
+                                      "decisions": logs[name].pop("decisions")} for seat, name in enumerate(names)}}
     for seat, name in enumerate(names):
         pb = game.board.players[name]
         building_points = sum(b.points for b in pb.buildings)
@@ -97,7 +140,7 @@ def play_one(job):
             "buildings": [str(b.type) for b in pb.buildings],
             "plantations": [str(p.type) for p in pb.plantations],
             **logs[name]}
-    return result
+    return result, records
 
 
 def main():
@@ -115,6 +158,9 @@ def main():
     parser.add_argument("--duplicate", action="store_true",
                         help="duplicate deals: every group of N consecutive seeds (N = seats) shares a deck")
     parser.add_argument("--out", default="games.jsonl")
+    parser.add_argument("--record", default="",
+                        help="also write the decisions with board snapshots (neural-network training data) "
+                             "to this .jsonl.gz file")
     args = parser.parse_args()
 
     levels = [int(x) for x in args.levels.split(",")]
@@ -126,16 +172,22 @@ def main():
     if len(files) != len(levels):
         parser.error("give one heuristics file, or one per seat")
     heuristics = [load_heuristics(f) for f in files]
-    jobs = [(seed, levels, heuristics, args.sim_scale, args.duplicate)
+    jobs = [(seed, levels, heuristics, args.sim_scale, args.duplicate, bool(args.record))
             for seed in range(args.start_seed, args.start_seed + args.games)]
     start = time.time()
+    recorder = gzip.open(args.record, "at") if args.record else None
     with Pool(args.workers) as pool, open(args.out, "a") as out:
-        for done, result in enumerate(pool.imap_unordered(play_one, jobs), start=1):
+        for done, (result, records) in enumerate(pool.imap_unordered(play_one, jobs), start=1):
             out.write(json.dumps(result) + "\n")
             out.flush()
+            if recorder is not None:
+                recorder.write(json.dumps(records, separators=(",", ":")) + "\n")
+                recorder.flush()
             scores = " ".join(f"{p['score']}" for p in result["players"].values())
             print(f"[{done}/{len(jobs)}] seed {result['seed']}: {result['rounds']} rounds, "
                   f"{result['secs']:.0f}s, scores {scores}", flush=True)
+    if recorder is not None:
+        recorder.close()
     print(f"{len(jobs)} games in {time.time() - start:.0f}s -> {args.out}")
 
 

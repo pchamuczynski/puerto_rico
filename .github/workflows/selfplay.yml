@@ -53,6 +53,7 @@ jobs:
       heuristics: ${{ steps.plan.outputs.heuristics }}
       sim_scale: ${{ steps.plan.outputs.sim_scale }}
       duplicate: ${{ steps.plan.outputs.duplicate }}
+      record: ${{ steps.plan.outputs.record }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
@@ -88,6 +89,8 @@ jobs:
           print(f"heuristics={heuristics}")
           print(f"sim_scale={sim_scale}")
           print("duplicate=" + ("--duplicate" if str(config.get("duplicate", "")).lower() in ("1", "true") else ""))
+          # "record": true also saves every decision with a board snapshot (neural-network training data)
+          print("record=" + ("1" if str(config.get("record", "")).lower() in ("1", "true") else ""))
           PY
 
   play:
@@ -110,18 +113,27 @@ jobs:
           HEURISTICS: ${{ needs.plan.outputs.heuristics }}
           SIM_SCALE: ${{ needs.plan.outputs.sim_scale }}
           DUPLICATE: ${{ needs.plan.outputs.duplicate }}
+          RECORD: ${{ needs.plan.outputs.record }}
           GAMES: ${{ matrix.shard.games }}
           START: ${{ matrix.shard.start }}
           INDEX: ${{ matrix.shard.index }}
         run: |
           nproc; lscpu | grep -E "Model name|Thread|Core" || true
+          RECORD_ARG=""
+          if [ -n "$RECORD" ]; then RECORD_ARG="--record decisions-$INDEX.jsonl.gz"; fi
           python3 tools/selfplay.py --games "$GAMES" --start-seed "$START" --levels "$LEVELS" \
-            --heuristics "$HEURISTICS" --sim-scale "$SIM_SCALE" $DUPLICATE --workers "$(nproc)" --out "games-$INDEX.jsonl"
+            --heuristics "$HEURISTICS" --sim-scale "$SIM_SCALE" $DUPLICATE $RECORD_ARG --workers "$(nproc)" --out "games-$INDEX.jsonl"
       - uses: actions/upload-artifact@v4
         with:
           name: games-${{ matrix.shard.index }}
           path: games-${{ matrix.shard.index }}.jsonl
           retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: ${{ needs.plan.outputs.record != '' }}
+        with:
+          name: decisions-${{ matrix.shard.index }}
+          path: decisions-${{ matrix.shard.index }}.jsonl.gz
+          retention-days: 30
 
   summarize:
     needs: play

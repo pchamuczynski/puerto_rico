@@ -972,6 +972,10 @@ class SearchAI(HeuristicAI):
         bonus = [role_weight * self._bias("role_bias", roles[i].type.name, rounds_left) if role_weight else 0.0
                  for i in range(k)]
         best = max(range(k), key=lambda i: (totals[i] / visits[i] + bonus[i], visits[i]))
+        # kept for the neural-network recorder: what the search thought of every role
+        self.last_search = {"options": [r.type.name for r in roles],
+                            "values": [round(totals[i] / visits[i] + bonus[i], 3) for i in range(k)],
+                            "visits": list(visits)}
         return roles[best]
 
 

@@ -1,12 +1,12 @@
 {
-  "batch": 65,
-  "games": 80,
-  "first_seed": 11920,
+  "batch": "nn1",
+  "games": 400,
+  "first_seed": 100000,
   "levels": "6,6,6,6",
-  "heuristics": "tools/heuristics/v59.json,tools/heuristics/v29.json,tools/heuristics/v59.json,tools/heuristics/v29.json",
+  "heuristics": "tools/heuristics/v59.json",
   "parallel_jobs": 20,
   "sim_scale": 1,
-  "reference": "v29",
-  "note": "series 3 confirmation (batches 61-65, 400 games, duplicate deals): v59 vs v29, two seats each",
-  "duplicate": true
+  "reference": "v59",
+  "note": "neural network: training data, every decision of v59 at level 6 recorded",
+  "record": true
 }
