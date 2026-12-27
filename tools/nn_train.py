@@ -11,6 +11,10 @@ the best opponent's, in tens of VP). The games are split by seed into training
 and validation data; the report shows how often the network picks the
 teacher's move on unseen games.
 """
+import os
+# one math thread per process: the parallel games already use the cores we allow
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 import argparse
 import gzip
 import json

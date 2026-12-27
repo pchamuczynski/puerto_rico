@@ -3,6 +3,10 @@
 
     .venv/bin/python tools/nn_eval.py nn_model.npz --levels 3,4 --games 240
 """
+import os
+# one math thread per process: the parallel games already use the cores we allow
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 import argparse, math, os, sys
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

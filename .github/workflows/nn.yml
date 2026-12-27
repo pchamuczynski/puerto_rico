@@ -1,0 +1,147 @@
+# Neural-network bot training on GitHub-hosted runners.
+#
+# Start: push a change of tools/nn_batch.json to the "selfplay" branch.
+#  1. train: self-play (tools/nn_selfplay.py) from the "init" network, with the
+#     recorded level-6 decisions of "data_runs" as the imitation anchor.
+#  2. eval: the starting network and the new best one play against 3 copies of
+#     each "eval_levels" bot, split over "eval_shards" parallel jobs.
+#  3. summarize: pooled win share and VP margin on the run's summary page.
+# Results: artifacts nn-train (best.npz / best.pt / log) and nn-eval.
+name: Neural network
+run-name: "Neural network ${{ github.sha }}"
+
+on:
+  push:
+    branches: [selfplay]
+    paths: [tools/nn_batch.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read   # download the recorded decisions of earlier runs
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          c = json.load(open("tools/nn_batch.json"))
+          n, g, s = int(c["eval_shards"]), int(c["eval_games_per_shard"]), int(c["eval_seed"])
+          assert 1 <= n <= 40 and g % 4 == 0 and g < 100
+          print("shards=" + json.dumps([{"index": i, "seed": s + 100 * i} for i in range(n)]))
+          PY
+
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install torch (CPU) and numpy
+        run: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install numpy
+      - name: Download recorded decisions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in $(python3 -c "import json; print(' '.join(json.load(open('tools/nn_batch.json'))['data_runs']))"); do
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'decisions-*' --dir "nn_data/$run"
+          done
+          ls nn_data/*/*/*.gz | wc -l
+      - name: Self-play training
+        run: |
+          nproc
+          eval "$(python3 -c "
+          import json; c = json.load(open('tools/nn_batch.json'))
+          print(f'INIT={c[\"init\"]} ITER={c[\"iterations\"]} GAMES={c[\"games\"]} SEED={c[\"seed\"]}')")"
+          python3 tools/nn_selfplay.py --init "$INIT" --anchor-data nn_data/*/*/*.gz --out rl \
+            --iterations "$ITER" --games "$GAMES" --seed "$SEED" --bench 4 --workers "$(nproc)" 2>&1 | tee train.log
+          { echo '### Training'; echo '```'; grep -E "eval|iteration" train.log | grep eval; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nn-train
+          path: |
+            rl/best.npz
+            rl/best.pt
+            train.log
+          retention-days: 30
+
+  eval:
+    needs: [plan, train]
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    name: eval (seeds from ${{ matrix.shard.seed }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install torch (CPU) and numpy
+        run: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: nn-train
+          path: rl
+      - name: Evaluate
+        env:
+          SEED: ${{ matrix.shard.seed }}
+          INDEX: ${{ matrix.shard.index }}
+        run: |
+          eval "$(python3 -c "
+          import json; c = json.load(open('tools/nn_batch.json'))
+          print(f'INIT={c[\"init\"]} LEVELS={c[\"eval_levels\"]} GAMES={c[\"eval_games_per_shard\"]}')")"
+          start="${INIT%.pt}.npz"
+          python3 tools/nn_eval.py "$start" rl/rl/best.npz --levels "$LEVELS" --games "$GAMES" --seed "$SEED" \
+            --workers "$(nproc)" 2>&1 | grep "vs 3x" | tee "eval-$INDEX.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ matrix.shard.index }}
+          path: eval-${{ matrix.shard.index }}.txt
+          retention-days: 3
+
+  summarize:
+    needs: eval
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: eval-*
+          merge-multiple: true
+          path: results
+      - name: Pool the evaluation shards
+        run: |
+          python3 - <<'PY' | tee nn-eval.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, math, re, collections
+          c = json.load(open("tools/nn_batch.json"))
+          g = int(c["eval_games_per_shard"])
+          acc = collections.defaultdict(lambda: [0, 0.0, 0.0])
+          for path in sorted(glob.glob("results/eval-*.txt")):
+              for line in open(path):
+                  m = re.match(r"(\S+) vs 3x level (\d): win share ([\d.]+)% .*?, ([-+\d.]+) VP", line)
+                  if m:
+                      a = acc[(m[1], m[2])]
+                      a[0] += g; a[1] += float(m[3]) / 100 * g; a[2] += float(m[4]) * g
+          print("### Evaluation (network in one seat vs 3 copies of the level; even = 25%)\n")
+          print("| model | level | games | win share | z | VP vs their average |\n|---|---|---|---|---|---|")
+          for (model, level), (n, w, v) in sorted(acc.items()):
+              p = w / n
+              print(f"| {model} | {level} | {n} | {100 * p:.1f}% | {(p - 0.25) / math.sqrt(0.1875 / n):+.1f} | {v / n:+.2f} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nn-eval
+          path: nn-eval.md
+          retention-days: 30

@@ -16,6 +16,10 @@ Every --eval-every iterations the greedy network plays --eval-games games
 against 3 copies of a fixed benchmark (level 3 and level 4 by default) and the
 result is logged; the best network so far is kept as <out>/best.npz.
 """
+import os
+# one math thread per process: the parallel games already use the cores we allow
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 import argparse
 import json
 import os
