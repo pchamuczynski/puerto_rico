@@ -1,17 +1,13 @@
 {
-  "name": "rl3",
+  "name": "im4",
   "init": "nn_model.pt",
-  "iterations": 50,
-  "games": 240,
-  "seed": 650000,
-  "data_runs": [
-    "51597090527",
-    "51597976755",
-    "51625898182"
+  "data_runs": ["51597090527", "51597976755", "51625898182", "52156144952"],
+  "variants": [
+    {"name": "ft", "imitate": "--init nn_model.pt --epochs 20 --lr 3e-4"},
+    {"name": "big", "imitate": "--hidden 512 --layers 3 --epochs 40"}
   ],
   "eval_levels": "5",
   "eval_shards": 12,
   "eval_games_per_shard": 20,
-  "eval_seed": 710000,
-  "level4_share": 0.5
+  "eval_seed": 720000
 }

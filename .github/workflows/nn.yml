@@ -1,12 +1,12 @@
 # Neural-network bot training on GitHub-hosted runners.
 #
 # Start: push a change of tools/nn_batch.json to the "selfplay" branch.
-#  1. train: self-play (tools/nn_selfplay.py) from the "init" network, with the
-#     recorded level-6 decisions of "data_runs" as the imitation anchor.
-#  2. eval: the starting network and the new best one play against 3 copies of
+#  1. train (one job per variant): optional imitation of the recorded level-6
+#     decisions of "data_runs" (nn_train.py), then optional self-play (nn_selfplay.py).
+#  2. eval: the starting network and every variant play against 3 copies of
 #     each "eval_levels" bot, split over "eval_shards" parallel jobs.
 #  3. summarize: pooled win share and VP margin on the run's summary page.
-# Results: artifacts nn-train (best.npz / best.pt / log) and nn-eval.
+# Results: artifacts nn-train-<variant> (npz / pt / log) and nn-eval.
 name: Neural network
 run-name: "Neural network ${{ github.sha }}"
 
@@ -25,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
+      variants: ${{ steps.plan.outputs.variants }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
@@ -35,11 +36,24 @@ jobs:
           n, g, s = int(c["eval_shards"]), int(c["eval_games_per_shard"]), int(c["eval_seed"])
           assert 1 <= n <= 40 and g % 4 == 0 and g < 100
           print("shards=" + json.dumps([{"index": i, "seed": s + 100 * i} for i in range(n)]))
+          variants = []
+          for i, v in enumerate(c["variants"]):
+              assert v["name"].isidentifier()
+              variants.append({"name": v["name"], "imitate": v.get("imitate", ""), "init": v.get("init", c["init"]),
+                               "iterations": int(v.get("iterations", 0)), "games": int(v.get("games", 240)),
+                               "seed": int(v.get("seed", 600000 + 50000 * i)), "level4_share": float(v.get("level4_share", 0.15))})
+          print("variants=" + json.dumps(variants))
           PY
 
   train:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}
+    name: train ${{ matrix.variant.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,22 +69,32 @@ jobs:
             gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'decisions-*' --dir "nn_data/$run"
           done
           ls nn_data/*/*/*.gz | wc -l
-      - name: Self-play training
+      - name: Train
+        env:
+          NAME: ${{ matrix.variant.name }}
+          IMITATE: ${{ matrix.variant.imitate }}
+          ITER: ${{ matrix.variant.iterations }}
+          GAMES: ${{ matrix.variant.games }}
+          SEED: ${{ matrix.variant.seed }}
+          L4: ${{ matrix.variant.level4_share }}
+          INIT: ${{ matrix.variant.init }}
         run: |
-          nproc
-          eval "$(python3 -c "
-          import json; c = json.load(open('tools/nn_batch.json'))
-          print(f'INIT={c[\"init\"]} ITER={c[\"iterations\"]} GAMES={c[\"games\"]} SEED={c[\"seed\"]} L4={c.get(\"level4_share\", 0.15)}')")"
-          python3 tools/nn_selfplay.py --init "$INIT" --anchor-data nn_data/*/*/*.gz --out rl \
-            --iterations "$ITER" --games "$GAMES" --seed "$SEED" --level4-share "$L4" --bench 4 --workers "$(nproc)" 2>&1 | tee train.log
-          { echo '### Training'; echo '```'; grep -E "eval|iteration" train.log | grep eval; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          nproc; mkdir -p out; START="$INIT"
+          if [ -n "$IMITATE" ]; then
+            # imitation of the recorded level-6 decisions (word splitting of IMITATE is intended)
+            python3 tools/nn_train.py nn_data/*/*/*.gz $IMITATE --out "out/$NAME.npz" --threads "$(nproc)" 2>&1 | tee -a "out/$NAME.log"
+            START="out/$NAME.pt"
+          fi
+          if [ "$ITER" -gt 0 ]; then
+            python3 tools/nn_selfplay.py --init "$START" --anchor-data nn_data/*/*/*.gz --out rl \
+              --iterations "$ITER" --games "$GAMES" --seed "$SEED" --level4-share "$L4" --bench 4 --workers "$(nproc)" 2>&1 | tee -a "out/$NAME.log"
+            cp rl/best.npz "out/$NAME.npz"; cp rl/best.pt "out/$NAME.pt"
+          fi
+          { echo "### Training $NAME"; echo '```'; grep -E "eval|best|saved|epoch" "out/$NAME.log" | tail -25; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: nn-train
-          path: |
-            rl/best.npz
-            rl/best.pt
-            train.log
+          name: nn-train-${{ matrix.variant.name }}
+          path: out/
           retention-days: 30
 
   eval:
@@ -91,8 +115,9 @@ jobs:
         run: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install numpy
       - uses: actions/download-artifact@v4
         with:
-          name: nn-train
-          path: rl
+          pattern: nn-train-*
+          merge-multiple: true
+          path: models
       - name: Evaluate
         env:
           SEED: ${{ matrix.shard.seed }}
@@ -102,7 +127,7 @@ jobs:
           import json; c = json.load(open('tools/nn_batch.json'))
           print(f'INIT={c[\"init\"]} LEVELS={c[\"eval_levels\"]} GAMES={c[\"eval_games_per_shard\"]}')")"
           start="${INIT%.pt}.npz"
-          python3 tools/nn_eval.py "$start" rl/rl/best.npz --levels "$LEVELS" --games "$GAMES" --seed "$SEED" \
+          python3 tools/nn_eval.py "$start" models/*.npz --levels "$LEVELS" --games "$GAMES" --seed "$SEED" \
             --workers "$(nproc)" 2>&1 | grep "vs 3x" | tee "eval-$INDEX.txt"
       - uses: actions/upload-artifact@v4
         with:

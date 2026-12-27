@@ -1,0 +1,61 @@
+iteration 0: eval vs level4: win share 69.2%, +7.26 VP
+iteration 1: 240 games, 11056 learner moves, mean reward -0.287, 252s
+iteration 2: 240 games, 10660 learner moves, mean reward -0.377, 250s
+iteration 3: 240 games, 10797 learner moves, mean reward -0.380, 250s
+iteration 4: 240 games, 11056 learner moves, mean reward -0.440, 257s
+iteration 5: 240 games, 11466 learner moves, mean reward -0.433, 269s
+iteration 5: eval vs level4: win share 61.3%, +6.54 VP
+iteration 6: 240 games, 11107 learner moves, mean reward -0.415, 251s
+iteration 7: 240 games, 10972 learner moves, mean reward -0.408, 239s
+iteration 8: 240 games, 11433 learner moves, mean reward -0.437, 264s
+iteration 9: 240 games, 11205 learner moves, mean reward -0.384, 240s
+iteration 10: 240 games, 11259 learner moves, mean reward -0.481, 249s
+iteration 10: eval vs level4: win share 66.5%, +7.58 VP
+iteration 11: 240 games, 11193 learner moves, mean reward -0.443, 243s
+iteration 12: 240 games, 10957 learner moves, mean reward -0.305, 251s
+iteration 13: 240 games, 11073 learner moves, mean reward -0.412, 265s
+iteration 14: 240 games, 11536 learner moves, mean reward -0.343, 253s
+iteration 15: 240 games, 11231 learner moves, mean reward -0.378, 262s
+iteration 15: eval vs level4: win share 63.7%, +7.36 VP
+iteration 16: 240 games, 11023 learner moves, mean reward -0.413, 253s
+iteration 17: 240 games, 10617 learner moves, mean reward -0.336, 268s
+iteration 18: 240 games, 11076 learner moves, mean reward -0.414, 244s
+iteration 19: 240 games, 10773 learner moves, mean reward -0.400, 251s
+iteration 20: 240 games, 11066 learner moves, mean reward -0.460, 220s
+iteration 20: eval vs level4: win share 63.3%, +7.13 VP
+iteration 21: 240 games, 11277 learner moves, mean reward -0.404, 243s
+iteration 22: 240 games, 11150 learner moves, mean reward -0.429, 247s
+iteration 23: 240 games, 11008 learner moves, mean reward -0.405, 246s
+iteration 24: 240 games, 11025 learner moves, mean reward -0.335, 274s
+iteration 25: 240 games, 11189 learner moves, mean reward -0.423, 276s
+iteration 25: eval vs level4: win share 62.9%, +7.07 VP
+iteration 26: 240 games, 11309 learner moves, mean reward -0.311, 258s
+iteration 27: 240 games, 11010 learner moves, mean reward -0.423, 253s
+iteration 28: 240 games, 10958 learner moves, mean reward -0.388, 253s
+iteration 29: 240 games, 10822 learner moves, mean reward -0.461, 265s
+iteration 30: 240 games, 10657 learner moves, mean reward -0.315, 287s
+iteration 30: eval vs level4: win share 63.3%, +7.47 VP
+iteration 31: 240 games, 10895 learner moves, mean reward -0.368, 247s
+iteration 32: 240 games, 11252 learner moves, mean reward -0.399, 246s
+iteration 33: 240 games, 11381 learner moves, mean reward -0.367, 269s
+iteration 34: 240 games, 11210 learner moves, mean reward -0.292, 256s
+iteration 35: 240 games, 11343 learner moves, mean reward -0.447, 250s
+iteration 35: eval vs level4: win share 65.4%, +7.99 VP
+iteration 36: 240 games, 10913 learner moves, mean reward -0.363, 257s
+iteration 37: 240 games, 11187 learner moves, mean reward -0.419, 257s
+iteration 38: 240 games, 11273 learner moves, mean reward -0.435, 251s
+iteration 39: 240 games, 11239 learner moves, mean reward -0.424, 259s
+iteration 40: 240 games, 11717 learner moves, mean reward -0.530, 239s
+iteration 40: eval vs level4: win share 62.9%, +7.75 VP
+iteration 41: 240 games, 10985 learner moves, mean reward -0.393, 260s
+iteration 42: 240 games, 11228 learner moves, mean reward -0.419, 241s
+iteration 43: 240 games, 10977 learner moves, mean reward -0.374, 251s
+iteration 44: 240 games, 10916 learner moves, mean reward -0.441, 253s
+iteration 45: 240 games, 11240 learner moves, mean reward -0.401, 234s
+iteration 45: eval vs level4: win share 59.6%, +6.86 VP
+iteration 46: 240 games, 10694 learner moves, mean reward -0.383, 253s
+iteration 47: 240 games, 11448 learner moves, mean reward -0.435, 240s
+iteration 48: 240 games, 11162 learner moves, mean reward -0.393, 241s
+iteration 49: 240 games, 11129 learner moves, mean reward -0.372, 252s
+iteration 50: 240 games, 11376 learner moves, mean reward -0.362, 243s
+iteration 50: eval vs level4: win share 63.3%, +7.61 VP
