@@ -1,7 +1,7 @@
 {
-  "batch": "nn3",
-  "games": 800,
-  "first_seed": 100800,
+  "batch": "nn4",
+  "games": 1600,
+  "first_seed": 101600,
   "levels": "6,6,6,6",
   "heuristics": "tools/heuristics/v59.json",
   "parallel_jobs": 20,

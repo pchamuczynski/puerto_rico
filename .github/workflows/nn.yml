@@ -60,9 +60,9 @@ jobs:
           nproc
           eval "$(python3 -c "
           import json; c = json.load(open('tools/nn_batch.json'))
-          print(f'INIT={c[\"init\"]} ITER={c[\"iterations\"]} GAMES={c[\"games\"]} SEED={c[\"seed\"]}')")"
+          print(f'INIT={c[\"init\"]} ITER={c[\"iterations\"]} GAMES={c[\"games\"]} SEED={c[\"seed\"]} L4={c.get(\"level4_share\", 0.15)}')")"
           python3 tools/nn_selfplay.py --init "$INIT" --anchor-data nn_data/*/*/*.gz --out rl \
-            --iterations "$ITER" --games "$GAMES" --seed "$SEED" --bench 4 --workers "$(nproc)" 2>&1 | tee train.log
+            --iterations "$ITER" --games "$GAMES" --seed "$SEED" --level4-share "$L4" --bench 4 --workers "$(nproc)" 2>&1 | tee train.log
           { echo '### Training'; echo '```'; grep -E "eval|iteration" train.log | grep eval; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
