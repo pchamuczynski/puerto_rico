@@ -1,0 +1,12 @@
+3200 games: role 195664, build 101430, plant 90523 decisions (48s)
+epoch   1  validation: role 29.9% (loss 2.041)  build 79.9% (loss 0.554)  plant 88.6% (loss 0.278)  value mse 0.262
+epoch   5  validation: role 44.7% (loss 1.505)  build 88.7% (loss 0.331)  plant 92.9% (loss 0.180)  value mse 0.257
+epoch  10  validation: role 50.2% (loss 1.392)  build 90.7% (loss 0.291)  plant 93.7% (loss 0.168)  value mse 0.259
+epoch  15  validation: role 53.5% (loss 1.345)  build 93.1% (loss 0.242)  plant 93.6% (loss 0.188)  value mse 0.252
+epoch  20  validation: role 56.2% (loss 1.325)  build 94.6% (loss 0.200)  plant 93.6% (loss 0.194)  value mse 0.257
+epoch  25  validation: role 57.0% (loss 1.310)  build 95.3% (loss 0.185)  plant 93.9% (loss 0.225)  value mse 0.252
+epoch  30  validation: role 57.9% (loss 1.308)  build 95.8% (loss 0.169)  plant 94.1% (loss 0.215)  value mse 0.253
+epoch  35  validation: role 58.8% (loss 1.292)  build 95.8% (loss 0.160)  plant 94.1% (loss 0.219)  value mse 0.252
+epoch  40  validation: role 58.8% (loss 1.283)  build 95.8% (loss 0.157)  plant 94.0% (loss 0.215)  value mse 0.253
+best: role 58.8%  build 95.8%  plant 94.1% of the teacher's moves on unseen games
+saved out/big.npz (1039s)
